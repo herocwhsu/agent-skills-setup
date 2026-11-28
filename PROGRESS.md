@@ -19,6 +19,7 @@
 
 *(Earlier features feat-001 through feat-086 are archived in [docs/progress-archive.md](docs/progress-archive.md); feat-087 to feat-094 in `docs/archive/features/`, feat-095 onward in `feature_list.json`. Per-feature evidence also recorded in `feature_list.json` and `docs/archive/features/`.)*
 
+**Done 2026-11-28:** feat-119: replaced legacy `stty </dev/tty` + `bun` `claude-hud` wrapper in `scripts/setup-host.sh` and live AGY/Claude settings with direct `node` + `statusline.mjs` launcher (to eliminate `agy` `SIGTTIN` idle suspensions).
 **Done 2026-11-28:** feat-118: tmux/agy scrollback (`tui: default`, `clearScrollbackOnResize: false`, `WheelUpPane`/`history-limit` in `setup-tmux-conf.sh`) and pinned `obsidianmd/obsidian-skills` (7 skills installed across all agents).
 **Done 2026-11-26:** feat-117: cve-audit collects exposure, worker AMI metadata, pod-to-worker joins and image-index children, shown as counts (synthetic fixtures only, no real AWS account yet).
 **Done 2026-11-25:** feat-116: recipes find their skill dir with `find_skill_dir` (lib.sh) instead of `~/.claude/skills`; skill-paths-guard blocks the old form. Open: `apidog-mcp` documents MCP setup for Claude and Kiro only (Codex, Antigravity targets unverified).

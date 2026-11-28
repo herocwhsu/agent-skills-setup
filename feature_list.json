@@ -42,53 +42,10 @@
     "docs/archive/features/archive-feat-110-110.json",
     "docs/archive/features/archive-feat-111-111.json",
     "docs/archive/features/archive-feat-112-112.json",
-    "docs/archive/features/archive-feat-113-114.json"
+    "docs/archive/features/archive-feat-113-114.json",
+    "docs/archive/features/archive-feat-115-116.json"
   ],
   "features": [
-    {
-      "id": "feat-115",
-      "name": "polish-input hands off to the runtime venv interpreter",
-      "description": "A Homebrew bump of python3 (3.14 to 3.15) left the venv's compiled wheels (anthropic -> jiter) unloadable under the hook's bare python3, so every prompt logged no-change. polish.py now re-execs under ~/.<repo-id>/venv/bin/python once (POLISH_REEXEC guards a loop) and falls back to the current interpreter if that python is missing.",
-      "dependencies": [],
-      "status": "completed",
-      "acceptance_criteria": [
-        "With a runtime venv python present, the hook runs under it exactly once",
-        "POLISH_REEXEC set, or no usable venv python, leaves the hook on the current interpreter and still fails open",
-        "The same engine error is logged again once its marker is a day old"
-      ],
-      "verification": "pytest skills/utils/polish-input/tests",
-      "evidence": "New tests failed first (no hand-off), then 63 passed. Live hook under python3 3.15.2 turned 'i want add new feature for login' into a polished line, where before it returned no-change. mypy clean. The engine-error marker now expires after a day (the Oct 22 marker had hidden this recurrence); its test failed first, 64 passed.",
-      "execution_summary": {
-        "run_id": "60275bbc-31af28b0af",
-        "output_tokens": 15930,
-        "wall_time_ms": 167615305,
-        "active_turn_time_ms": 5844754,
-        "subagents": 0,
-        "subagent_output_tokens": 0
-      }
-    },
-    {
-      "id": "feat-116",
-      "name": "Skill recipes find their own directory on any agent",
-      "description": "Six recipe files named ~/.claude/skills, which fails on Codex, Kiro and Antigravity. lib.sh gains find_skill_dir <group>/<sub>; infra (ups, tmux-yank, kiro-gateway), confluence-tree and skill-eval use it; skill-paths-guard blocks a fenced shell block that names one agent's skills dir.",
-      "dependencies": [],
-      "status": "completed",
-      "acceptance_criteria": [
-        "find_skill_dir resolves a skill installed under any one of the four agent dirs, honours CODEX_HOME, and returns 1 when absent",
-        "skill-paths-guard exits 2 on ~/.claude, $HOME/.codex, ${HOME}/.kiro and $HOME/.gemini/antigravity-cli skills paths in shell blocks, and passes prose, config files and find_skill_dir recipes",
-        "No recipe under skills/ names an agent's skills directory"
-      ],
-      "verification": "bash scripts/harness-verify.sh",
-      "evidence": "Tests failed first (find_skill_dir missing, hook not wired), then passed; the guard found exactly the six files three investigators had listed. Two fresh reviewers (correctness; portability and security) confirmed no blocking defect; their findings were fixed test-first: the guard now scans every fenced block (zsh, console, untagged, ~~~) and the $CODEX_HOME and \"$HOME\"/ forms, names an unreadable .md instead of crashing, find_skill_dir rejects an empty or '..' argument, recipes use '|| exit 1'. upload_resume.py now uses its own dir (it was harmless, verified). Runtime lib.sh synced; /bin/bash 3.2 and python 3.9.6 pass. Open: apidog-mcp has no Codex or Antigravity MCP target (formats unverified); older checkers still traceback on an undecodable .md.",
-      "execution_summary": {
-        "run_id": "60275bbc-a0ec2503b5",
-        "output_tokens": 23600,
-        "wall_time_ms": 3809228,
-        "active_turn_time_ms": 797118,
-        "subagents": 3,
-        "subagent_output_tokens": 11735
-      }
-    },
     {
       "id": "feat-117",
       "name": "cve-audit collects exposure, worker AMI metadata and image-index children",
@@ -128,6 +85,20 @@
       ],
       "verification": "bash scripts/harness-verify.sh",
       "evidence": "bash scripts/harness-verify.sh passed all 11 gates (registry, types, tests, skill paths, bash compat, cred backends, hook wiring, state layer, clean state, runtime drift, secret scan). Dual fresh-context review (correctness; security/permissions): no confirmed correctness defects and no high/critical security issues; 3 pre-existing low-severity setup-host.sh AGY settings edge cases noted (0644 mode on fresh file, 0-byte file, non-object statusLine). All 7 obsidian-skills installed and verified across agent skill directories."
+    },
+    {
+      "id": "feat-119",
+      "name": "Replace legacy stty/bun claude-hud statusLine wrapper with direct Node statusline.mjs",
+      "description": "Replaces the legacy bash -c 'stty size </dev/tty ... exec bun' claude-hud wrapper in scripts/setup-host.sh and live host settings (~/.gemini/antigravity-cli/settings.json, ~/.claude/settings.json) with claude-hud's direct Node scripts/statusline.mjs launcher, eliminating repeated SIGTTIN foreground tty-input suspensions in agy.",
+      "dependencies": [],
+      "status": "completed",
+      "acceptance_criteria": [
+        "setup-host.sh copies scripts/statusline.mjs atomically, prefers node over bun, and writes a direct launcher command without bash or stty </dev/tty",
+        "setup-host.sh fallback template for older claude-hud installs drops stty </dev/tty",
+        "setup-host.sh migrates legacy claude-hud + /dev/tty statusLine commands in AGY settings.json while leaving foreign statusLine untouched and preserving symlinks and 0600 permissions"
+      ],
+      "verification": "bash scripts/harness-verify.sh",
+      "evidence": "New tests in scripts/tests/test_statusline_command.sh failed first (4, then 2 after dual review findings), then passed (58 passed, 0 failed). Live ~/.gemini/antigravity-cli/settings.json (mode 0600) and ~/.claude/settings.json updated to Node + statusline.mjs and smoke-tested cleanly. bash scripts/harness-verify.sh passed all 11 gates; dual fresh-context review (correctness/portability: no defects; security/permissions: 3 findings fixed test-first with atomic_write, umask 077 mktemp, and symlink target preservation)."
     }
   ]
 }

@@ -265,6 +265,102 @@ d_fresh="$h_fresh/.gemini/antigravity-cli"
   && ok "setup-host.sh fresh AGY install sets statusLine and clearScrollbackOnResize false" \
   || bad "setup-host.sh fresh AGY install sets statusLine and clearScrollbackOnResize false" "$(cat "$d_fresh/settings.json" 2>/dev/null || echo missing)"
 
+# setup-host.sh with modern claude-hud (scripts/statusline.mjs) prefers node and drops stty /dev/tty
+sh_hud_bin="$TMP/sethost-hud-bin"; mkdir -p "$sh_hud_bin"
+for t in bash jq cp chmod mkdir dirname basename grep sed cat ls sort tail head tr mv rm date uname env awk stat mktemp readlink; do
+  tp=$(command -v "$t" 2>/dev/null || true) && [[ -n "$tp" ]] && ln -sf "$tp" "$sh_hud_bin/$t"
+done
+ln -sf "$REAL_PY" "$sh_hud_bin/python3"
+for c in agy claude node bun; do
+  printf '#!/bin/sh\nexit 0\n' > "$sh_hud_bin/$c"; chmod +x "$sh_hud_bin/$c"
+done
+
+h_hud="$TMP/hud-modern"
+mkdir -p "$h_hud/.claude/plugins/cache/claude-hud/claude-hud/0.15.5/scripts"
+printf 'console.log("hud-0.15.5");\n' > "$h_hud/.claude/plugins/cache/claude-hud/claude-hud/0.15.5/scripts/statusline.mjs"
+chmod 444 "$h_hud/.claude/plugins/cache/claude-hud/claude-hud/0.15.5/scripts/statusline.mjs"
+HOME="$h_hud" PATH="$sh_hud_bin" NTFY_URL="https://ntfy.invalid/t" NTFY_TOKEN="x" \
+  bash "$REPO_DIR/scripts/setup-host.sh" </dev/null >/dev/null 2>&1 || true
+expected_hud_cmd="'$sh_hud_bin/node' '$h_hud/.claude/plugins/claude-hud/statusline.mjs'"
+actual_claude_cmd=$(jq -r '.statusLine.command // ""' "$h_hud/.claude/settings.json" 2>/dev/null || true)
+[[ -f "$h_hud/.claude/plugins/claude-hud/statusline.mjs" ]] \
+  && cmp -s "$h_hud/.claude/plugins/cache/claude-hud/claude-hud/0.15.5/scripts/statusline.mjs" "$h_hud/.claude/plugins/claude-hud/statusline.mjs" \
+  && ok "setup-host.sh copies scripts/statusline.mjs to claude-hud launcher path" \
+  || bad "setup-host.sh copies scripts/statusline.mjs to claude-hud launcher path" "missing or mismatched copy"
+[[ "$actual_claude_cmd" == "$expected_hud_cmd" \
+   && "$actual_claude_cmd" != *"bun"* \
+   && "$actual_claude_cmd" != *"stty"* \
+   && "$actual_claude_cmd" != *"/dev/tty"* ]] \
+  && ok "setup-host.sh modern claude-hud uses direct node statusline.mjs without stty" \
+  || bad "setup-host.sh modern claude-hud uses direct node statusline.mjs without stty" "$actual_claude_cmd"
+
+# Re-running setup-host.sh succeeds even when cached statusline.mjs is 0444
+printf 'console.log("hud-0.15.5-updated");\n' > "$h_hud/.claude/plugins/cache/claude-hud/claude-hud/0.15.5/scripts/statusline.mjs.new"
+chmod 444 "$h_hud/.claude/plugins/cache/claude-hud/claude-hud/0.15.5/scripts/statusline.mjs.new"
+mv -f "$h_hud/.claude/plugins/cache/claude-hud/claude-hud/0.15.5/scripts/statusline.mjs.new" \
+  "$h_hud/.claude/plugins/cache/claude-hud/claude-hud/0.15.5/scripts/statusline.mjs"
+rerun_rc=0
+HOME="$h_hud" PATH="$sh_hud_bin" NTFY_URL="https://ntfy.invalid/t" NTFY_TOKEN="x" \
+  bash "$REPO_DIR/scripts/setup-host.sh" </dev/null >/dev/null 2>&1 || rerun_rc=$?
+[[ $rerun_rc -eq 0 ]] \
+  && cmp -s "$h_hud/.claude/plugins/cache/claude-hud/claude-hud/0.15.5/scripts/statusline.mjs" "$h_hud/.claude/plugins/claude-hud/statusline.mjs" \
+  && ok "setup-host.sh re-run updates statusline.mjs when source is 0444" \
+  || bad "setup-host.sh re-run updates statusline.mjs when source is 0444" "rc=$rerun_rc"
+
+# setup-host.sh migrates legacy stty </dev/tty claude-hud command in AGY settings.json and preserves 0600 mode
+h_mig="$TMP/hud-migrate"
+mkdir -p "$h_mig/.claude/plugins/cache/claude-hud/claude-hud/0.15.5/scripts" "$h_mig/.gemini/antigravity-cli"
+printf 'console.log("hud-0.15.5");\n' > "$h_mig/.claude/plugins/cache/claude-hud/claude-hud/0.15.5/scripts/statusline.mjs"
+printf '{"statusLine":{"type":"command","command":"bash -c '\''cols=$(stty size </dev/tty); exec bun claude-hud'\''","enabled":true},"theme":"dark"}\n' \
+  > "$h_mig/.gemini/antigravity-cli/settings.json"
+chmod 600 "$h_mig/.gemini/antigravity-cli/settings.json"
+HOME="$h_mig" PATH="$sh_hud_bin" NTFY_URL="https://ntfy.invalid/t" NTFY_TOKEN="x" \
+  bash "$REPO_DIR/scripts/setup-host.sh" </dev/null >/dev/null 2>&1 || true
+expected_mig_cmd="'$sh_hud_bin/node' '$h_mig/.claude/plugins/claude-hud/statusline.mjs'"
+actual_mig_cmd=$(jq -r '.statusLine.command // ""' "$h_mig/.gemini/antigravity-cli/settings.json" 2>/dev/null || true)
+mig_mode=$(stat -c '%a' "$h_mig/.gemini/antigravity-cli/settings.json" 2>/dev/null || stat -f '%Lp' "$h_mig/.gemini/antigravity-cli/settings.json" 2>/dev/null || true)
+[[ "$actual_mig_cmd" == "$expected_mig_cmd" \
+   && "$actual_mig_cmd" != *"stty"* \
+   && "$actual_mig_cmd" != *"/dev/tty"* \
+   && "$(jq -r '.statusLine.enabled' "$h_mig/.gemini/antigravity-cli/settings.json")" == "true" \
+   && "$(jq -r '.clearScrollbackOnResize' "$h_mig/.gemini/antigravity-cli/settings.json")" == "false" \
+   && "$(jq -r '.theme' "$h_mig/.gemini/antigravity-cli/settings.json")" == "dark" \
+   && "$mig_mode" == "600" ]] \
+  && ok "setup-host.sh migrates legacy claude-hud AGY statusLine and preserves 0600 mode" \
+  || bad "setup-host.sh migrates legacy claude-hud AGY statusLine and preserves 0600 mode" "cmd=$actual_mig_cmd mode=$mig_mode json=$(cat "$h_mig/.gemini/antigravity-cli/settings.json")"
+
+# setup-host.sh migrates symlinked AGY settings.json without breaking symlink or widening 0600 mode
+h_sym="$TMP/hud-symlink"
+mkdir -p "$h_sym/.claude/plugins/cache/claude-hud/claude-hud/0.15.5/scripts" "$h_sym/.gemini/antigravity-cli" "$h_sym/dotfiles"
+printf 'console.log("hud-0.15.5");\n' > "$h_sym/.claude/plugins/cache/claude-hud/claude-hud/0.15.5/scripts/statusline.mjs"
+printf '{"statusLine":{"type":"command","command":"bash -c '\''cols=$(stty size </dev/tty); exec bun claude-hud'\''","enabled":true},"theme":"dark"}\n' \
+  > "$h_sym/dotfiles/agy-settings.json"
+chmod 600 "$h_sym/dotfiles/agy-settings.json"
+ln -s "$h_sym/dotfiles/agy-settings.json" "$h_sym/.gemini/antigravity-cli/settings.json"
+HOME="$h_sym" PATH="$sh_hud_bin" NTFY_URL="https://ntfy.invalid/t" NTFY_TOKEN="x" \
+  bash "$REPO_DIR/scripts/setup-host.sh" </dev/null >/dev/null 2>&1 || true
+sym_target_mode=$(stat -c '%a' "$h_sym/dotfiles/agy-settings.json" 2>/dev/null || stat -f '%Lp' "$h_sym/dotfiles/agy-settings.json" 2>/dev/null || true)
+sym_cmd=$(jq -r '.statusLine.command // ""' "$h_sym/.gemini/antigravity-cli/settings.json" 2>/dev/null || true)
+[[ -L "$h_sym/.gemini/antigravity-cli/settings.json" \
+   && "$sym_target_mode" == "600" \
+   && "$sym_cmd" == "'$sh_hud_bin/node' '$h_sym/.claude/plugins/claude-hud/statusline.mjs'" ]] \
+  && ok "setup-host.sh preserves symlink and 0600 target mode when migrating AGY settings.json" \
+  || bad "setup-host.sh preserves symlink and 0600 target mode when migrating AGY settings.json" "is_sym=$(test -L "$h_sym/.gemini/antigravity-cli/settings.json" && echo yes || echo no) mode=$sym_target_mode cmd=$sym_cmd"
+
+# setup-host.sh fallback claude-hud without scripts/statusline.mjs prefers node and drops stty /dev/tty
+h_old="$TMP/hud-legacy-plugin"
+mkdir -p "$h_old/.claude/plugins/cache/claude-hud/claude-hud/0.3.0/dist"
+printf 'console.log("hud-0.3.0");\n' > "$h_old/.claude/plugins/cache/claude-hud/claude-hud/0.3.0/dist/index.js"
+HOME="$h_old" PATH="$sh_hud_bin" NTFY_URL="https://ntfy.invalid/t" NTFY_TOKEN="x" \
+  bash "$REPO_DIR/scripts/setup-host.sh" </dev/null >/dev/null 2>&1 || true
+actual_old_cmd=$(jq -r '.statusLine.command // ""' "$h_old/.claude/settings.json" 2>/dev/null || true)
+[[ "$actual_old_cmd" == *"$sh_hud_bin/node"* \
+   && "$actual_old_cmd" == *"dist/index.js"* \
+   && "$actual_old_cmd" != *"stty"* \
+   && "$actual_old_cmd" != *"/dev/tty"* ]] \
+  && ok "setup-host.sh fallback claude-hud prefers node without stty /dev/tty" \
+  || bad "setup-host.sh fallback claude-hud prefers node without stty /dev/tty" "$actual_old_cmd"
+
 # config/claude-settings-patch.json is valid JSON and sets tui=default
 [[ "$(jq -r '.tui' "$REPO_DIR/config/claude-settings-patch.json")" == "default" ]] \
   && ok "claude-settings-patch.json sets tui=default" \

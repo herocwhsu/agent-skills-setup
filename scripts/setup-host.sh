@@ -44,16 +44,38 @@ if ! command -v claude &>/dev/null && ! command -v agy &>/dev/null; then
 fi
 
 # ── 1. statusline ──────────────────────────────────────────────────────────────
+# sh_quote <str>
+#   POSIX single-quote a string safely in bash 3.2.
+sh_quote() {
+  printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"
+}
+
+# atomic_write <dest> <mode>
+#   Write stdin atomically to <dest> with <mode> permissions, without
+#   exposing a world-readable temp file or failing on read-only targets.
+atomic_write() {
+  local dest="$1" mode="$2"
+  (
+    umask 077
+    tmp=$(mktemp "$(dirname "$dest")/.$(basename "$dest").XXXXXX")
+    trap 'rm -f "$tmp"' EXIT
+    chmod "$mode" "$tmp"
+    cat > "$tmp"
+    mv -f "$tmp" "$dest"
+    trap - EXIT
+  )
+}
+
 # hud_statusline_cmd <runtime_path> <source_file> <bun_flags>
-#   Emit the settings.json statusLine command for claude-hud. Template comes
-#   verbatim from the plugin's own /claude-hud:setup instructions: exports the
-#   real terminal width via COLUMNS and resolves the newest installed plugin
-#   version at each refresh, so plugin updates don't require re-running setup.
+#   Fallback statusLine command for older claude-hud installs that lack
+#   scripts/statusline.mjs (modern 0.15+ installs invoke statusline.mjs
+#   directly without spawning bash or stty </dev/tty). Preserves inherited
+#   COLUMNS without touching /dev/tty and resolves the newest plugin version.
 hud_statusline_cmd() {
   local runtime="$1" source_file="$2" bun_flags="$3"
   local tpl
   read -r -d '' tpl <<'TPL' || true
-bash -c 'cols=${COLUMNS:-}; case "$cols" in ""|*[!0-9]*) cols=$(stty size </dev/tty 2>/dev/null | awk '"'"'{print $2}'"'"');; esac; case "$cols" in ""|*[!0-9]*) cols=120;; esac; export COLUMNS=$(( cols > 4 ? cols - 4 : 1 )); plugin_dir=$(ls -d "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/plugins/cache/*/claude-hud/*/ 2>/dev/null | awk -F/ '"'"'{ print $(NF-1) "\t" $(0) }'"'"' | grep -E '"'"'^[0-9]+\.[0-9]+\.[0-9]+[[:space:]]'"'"' | sort -t. -k1,1n -k2,2n -k3,3n -k4,4n | tail -1 | cut -f2-); exec "{RUNTIME_PATH}"{BUN_FLAGS} "${plugin_dir}{SOURCE}"'
+bash -c 'cols=${COLUMNS:-}; case "$cols" in ""|*[!0-9]*) cols=120;; esac; export COLUMNS=$(( cols > 4 ? cols - 4 : 1 )); plugin_dir=$(ls -d "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/plugins/cache/*/claude-hud/*/ 2>/dev/null | awk -F/ '"'"'{ print $(NF-1) "\t" $(0) }'"'"' | grep -E '"'"'^[0-9]+\.[0-9]+\.[0-9]+[[:space:]]'"'"' | sort -t. -k1,1n -k2,2n -k3,3n -k4,4n | tail -1 | cut -f2-); exec "{RUNTIME_PATH}"{BUN_FLAGS} "${plugin_dir}{SOURCE}"'
 TPL
   tpl="${tpl//\{RUNTIME_PATH\}/$runtime}"
   tpl="${tpl//\{SOURCE\}/$source_file}"
@@ -67,9 +89,20 @@ mkdir -p "$CLAUDE_DIR"
 HUD_STATUSLINE_CMD=""
 if [[ $LEGACY_STATUSLINE -eq 0 ]]; then
   HUD_DIR=$(ls -d "$CLAUDE_DIR"/plugins/cache/*/claude-hud/*/ 2>/dev/null | sort -V | tail -1 || true)
-  HUD_RUNTIME=$(command -v bun 2>/dev/null || command -v node 2>/dev/null || true)
+  HUD_DIR="${HUD_DIR%/}"
+  HUD_RUNTIME=$(command -v node 2>/dev/null || command -v bun 2>/dev/null || true)
   if [[ -n "$HUD_DIR" && -n "$HUD_RUNTIME" ]]; then
-    if [[ "$(basename "$HUD_RUNTIME")" == bun* ]]; then
+    if [[ -f "$HUD_DIR/scripts/statusline.mjs" ]]; then
+      HUD_LAUNCHER_DIR="$CLAUDE_DIR/plugins/claude-hud"
+      HUD_LAUNCHER="$HUD_LAUNCHER_DIR/statusline.mjs"
+      mkdir -p "$HUD_LAUNCHER_DIR"
+      atomic_write "$HUD_LAUNCHER" 644 < "$HUD_DIR/scripts/statusline.mjs"
+      if [[ "$(basename "$HUD_RUNTIME")" == bun* ]]; then
+        HUD_STATUSLINE_CMD="$(sh_quote "$HUD_RUNTIME") --env-file /dev/null $(sh_quote "$HUD_LAUNCHER")"
+      else
+        HUD_STATUSLINE_CMD="$(sh_quote "$HUD_RUNTIME") $(sh_quote "$HUD_LAUNCHER")"
+      fi
+    elif [[ "$(basename "$HUD_RUNTIME")" == bun* ]]; then
       # --env-file /dev/null keeps bun from auto-loading project .env files
       HUD_STATUSLINE_CMD=$(hud_statusline_cmd "$HUD_RUNTIME" "src/index.ts" " --env-file /dev/null")
     else
@@ -163,10 +196,22 @@ if command -v agy &>/dev/null || [ -d "$GEMINI_CLI_DIR" ]; then
 
   if [ -f "$AGY_SETTINGS" ]; then
     if jq -e '.statusLine != null and ((.statusLine.command // "") | contains("antigravity-cli/statusline-command.sh") | not)' "$AGY_SETTINGS" >/dev/null 2>&1; then
-      yellow "  ⚠ $AGY_SETTINGS has its own statusLine — statusLine left unchanged"
-      MERGED=$(jq '.clearScrollbackOnResize = false' "$AGY_SETTINGS")
-      echo "$MERGED" > "$AGY_SETTINGS"
-      green "  ✓ clearScrollbackOnResize=false merged into $AGY_SETTINGS"
+      if [[ -n "$HUD_STATUSLINE_CMD" ]] && jq -e '(.statusLine.command // "") | (contains("claude-hud") and contains("/dev/tty"))' "$AGY_SETTINGS" >/dev/null 2>&1; then
+        MERGED=$(jq --arg cmd "$HUD_STATUSLINE_CMD" '.statusLine = ((.statusLine // {}) + {type: "command", command: $cmd}) | .clearScrollbackOnResize = false' "$AGY_SETTINGS")
+        agy_target="$AGY_SETTINGS"
+        if [ -L "$AGY_SETTINGS" ]; then
+          agy_target=$(python3 -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$AGY_SETTINGS" 2>/dev/null || readlink -f "$AGY_SETTINGS" 2>/dev/null || printf '%s' "$AGY_SETTINGS")
+        fi
+        mode=$(stat -L -c '%a' "$agy_target" 2>/dev/null || stat -L -f '%Lp' "$agy_target" 2>/dev/null || echo 600)
+        [[ "$mode" =~ ^[0-7]{3,4}$ ]] || mode=600
+        printf '%s\n' "$MERGED" | atomic_write "$agy_target" "$mode"
+        green "  ✓ migrated legacy claude-hud statusLine and merged clearScrollbackOnResize=false into $AGY_SETTINGS"
+      else
+        yellow "  ⚠ $AGY_SETTINGS has its own statusLine — statusLine left unchanged"
+        MERGED=$(jq '.clearScrollbackOnResize = false' "$AGY_SETTINGS")
+        echo "$MERGED" > "$AGY_SETTINGS"
+        green "  ✓ clearScrollbackOnResize=false merged into $AGY_SETTINGS"
+      fi
     else
       MERGED=$(jq --arg cmd "$AGY_STATUS_CMD" '.statusLine = {type: "command", command: $cmd, enabled: true} | .clearScrollbackOnResize = false | del(.stack_with_default)' "$AGY_SETTINGS")
       echo "$MERGED" > "$AGY_SETTINGS"
