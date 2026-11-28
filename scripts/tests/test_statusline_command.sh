@@ -246,9 +246,29 @@ sh_out=$( HOME="$h" PATH="$sh_bin" NTFY_URL="https://ntfy.invalid/t" NTFY_TOKEN=
 [[ "$sh_out" == *"Patching ~/.gemini/antigravity-cli/settings.json"* ]] \
   && ok "setup-host.sh reached the AGY settings step in the test" \
   || bad "setup-host.sh reached the AGY settings step in the test" "$(printf '%s' "$sh_out" | tail -4)"
-[[ "$(cat "$d/settings.json")" == "$before" ]] \
+[[ "$(jq -r '.statusLine.command' "$d/settings.json")" == "node custom.js" \
+   && "$(jq -r '.theme' "$d/settings.json")" == "dark" ]] \
   && ok "setup-host.sh leaves a foreign AGY statusLine untouched" \
   || bad "setup-host.sh leaves a foreign AGY statusLine untouched" "$(cat "$d/settings.json")"
+[[ "$(jq -r '.clearScrollbackOnResize' "$d/settings.json")" == "false" ]] \
+  && ok "setup-host.sh sets clearScrollbackOnResize false with foreign AGY statusLine" \
+  || bad "setup-host.sh sets clearScrollbackOnResize false with foreign AGY statusLine" "$(cat "$d/settings.json")"
+
+# setup-host.sh on a fresh HOME creates AGY settings.json with statusLine and clearScrollbackOnResize=false
+h_fresh="$TMP/fresh-sethost"; mkdir -p "$h_fresh"
+HOME="$h_fresh" PATH="$sh_bin" NTFY_URL="https://ntfy.invalid/t" NTFY_TOKEN="x" \
+  bash "$REPO_DIR/scripts/setup-host.sh" </dev/null >/dev/null 2>&1 || true
+d_fresh="$h_fresh/.gemini/antigravity-cli"
+[[ -f "$d_fresh/settings.json" \
+   && "$(jq -r '.clearScrollbackOnResize' "$d_fresh/settings.json")" == "false" \
+   && "$(jq -r '.statusLine.command' "$d_fresh/settings.json")" == "bash $d_fresh/statusline-command.sh" ]] \
+  && ok "setup-host.sh fresh AGY install sets statusLine and clearScrollbackOnResize false" \
+  || bad "setup-host.sh fresh AGY install sets statusLine and clearScrollbackOnResize false" "$(cat "$d_fresh/settings.json" 2>/dev/null || echo missing)"
+
+# config/claude-settings-patch.json is valid JSON and sets tui=default
+[[ "$(jq -r '.tui' "$REPO_DIR/config/claude-settings-patch.json")" == "default" ]] \
+  && ok "claude-settings-patch.json sets tui=default" \
+  || bad "claude-settings-patch.json sets tui=default" "$(cat "$REPO_DIR/config/claude-settings-patch.json")"
 
 # settings already point at our script: the stale copy gets refreshed and stack_with_default removed
 h="$TMP/stale"; d="$h/.gemini/antigravity-cli"; mkdir -p "$d"

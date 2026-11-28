@@ -5,6 +5,7 @@
   "skipDangerousModePermissionPrompt": true,
   "remoteControlAtStartup": true,
   "theme": "dark",
+  "tui": "default",
   "hooks": {
     "Notification": [
       {

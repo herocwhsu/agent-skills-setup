@@ -6,7 +6,7 @@ Installs:
 - **[superpowers](https://github.com/obra/superpowers)** — brainstorming, TDD, systematic debugging, code review, and more
 - **[OpenSpec](https://github.com/Fission-AI/OpenSpec)** — spec governance via `/opsx:propose`, `/opsx:apply`, `/opsx:archive` (npm package, auto-installed)
 - **Custom group skills** — 16 groups ([index](skills/README.md)): eleven for the [Spec-Gated Workflow](#spec-gated-workflow) (`spec-workflow` `intake` `audit` `repo` `external` `apidog` `testing` `jira` `review` `release` `progress`) and five standalone (`infra` `utils` `sre-migration` `ai-stack` `experiment-iteration`)
-- **External skills** — [webapp-testing](https://github.com/anthropics/skills) (Playwright-driven frontend verification), [kanban-ai](https://github.com/mattjoyce/kanban-skill) (file-based markdown kanban), [linear](https://github.com/wrsmith108/linear-claude-skill) (Linear issues/projects via MCP/SDK/GraphQL)
+- **External skills** — [webapp-testing](https://github.com/anthropics/skills) (Playwright-driven frontend verification), [kanban-ai](https://github.com/mattjoyce/kanban-skill) (file-based markdown kanban), [linear](https://github.com/wrsmith108/linear-claude-skill) (Linear issues/projects via MCP/SDK/GraphQL), [obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (Obsidian Markdown, Bases, JSON Canvas, CLI, Headless, Defuddle, Knap)
 - **Claude Code plugins** (claude agent only) — [claude-hud](https://github.com/jarrodwatts/claude-hud) (statusline HUD), [trailofbits](https://github.com/trailofbits/skills) `differential-review` / `property-based-testing` / `static-analysis` (browse the other ~37 via `/plugin menu`)
 - **Optional Claude Code plugins** (not installed by default — see below) — [productivity + product-management](https://github.com/anthropics/knowledge-work-plugins), which each add several MCP servers (Jira/Confluence/Slack/Asana/Linear/Notion/ClickUp/Monday, or Amplitude/Figma/Fireflies/Intercom/Pendo/Similarweb) that require their own OAuth login
 
@@ -57,7 +57,7 @@ Restart your shell after setup.
 | Push notifications | ntfy push on every Claude Code notification (needs ntfy server + token) |
 | Playwright MCP | Live browser debugging — read console errors, inspect DOM, capture screenshots |
 | Remote control | `remoteControlAtStartup: true` — control sessions from Claude mobile app |
-| tmux | Mouse mode, vi-copy yank to clipboard |
+| tmux | Mouse mode, smooth scroll (`WheelUpPane`, `history-limit`), vi-copy yank to clipboard, Claude `tui: default`, Antigravity `clearScrollbackOnResize: false` |
 
 Run non-interactively on a new host:
 ```bash

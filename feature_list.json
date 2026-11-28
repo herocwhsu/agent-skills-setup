@@ -113,6 +113,21 @@
         "subagents": 0,
         "subagent_output_tokens": 0
       }
+    },
+    {
+      "id": "feat-118",
+      "name": "Fix tmux/agy scrollback setup and register obsidian-skills",
+      "description": "Configures Claude tui=default in claude-settings-patch.json, sets clearScrollbackOnResize=false in setup-host.sh for Antigravity CLI, adds smooth-scroll and vi-copy defaults to setup-tmux-conf.sh while preserving user overrides, and registers pinned obsidianmd/obsidian-skills in registry.txt.",
+      "dependencies": [],
+      "status": "completed",
+      "acceptance_criteria": [
+        "claude-settings-patch.json sets tui to default",
+        "setup-host.sh sets clearScrollbackOnResize to false on fresh and existing AGY settings without touching foreign statusLine",
+        "setup-tmux-conf.sh adds mode-keys vi, history-limit 50000, WheelUpPane copy-mode binding, and MouseDragEnd1Pane yank without duplicating custom user rules",
+        "registry.txt pins obsidianmd/obsidian-skills at 9c9560a870fd490b0e1a847f2c8401a50e2d931d under plugins/obsidian/skills and install.sh installs all 7 skills"
+      ],
+      "verification": "bash scripts/harness-verify.sh",
+      "evidence": "bash scripts/harness-verify.sh passed all 11 gates (registry, types, tests, skill paths, bash compat, cred backends, hook wiring, state layer, clean state, runtime drift, secret scan). Dual fresh-context review (correctness; security/permissions): no confirmed correctness defects and no high/critical security issues; 3 pre-existing low-severity setup-host.sh AGY settings edge cases noted (0644 mode on fresh file, 0-byte file, non-object statusLine). All 7 obsidian-skills installed and verified across agent skill directories."
     }
   ]
 }

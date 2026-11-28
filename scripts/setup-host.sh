@@ -163,15 +163,18 @@ if command -v agy &>/dev/null || [ -d "$GEMINI_CLI_DIR" ]; then
 
   if [ -f "$AGY_SETTINGS" ]; then
     if jq -e '.statusLine != null and ((.statusLine.command // "") | contains("antigravity-cli/statusline-command.sh") | not)' "$AGY_SETTINGS" >/dev/null 2>&1; then
-      yellow "  ⚠ $AGY_SETTINGS has its own statusLine — left unchanged"
-    else
-      MERGED=$(jq --arg cmd "$AGY_STATUS_CMD" '.statusLine = {type: "command", command: $cmd, enabled: true} | del(.stack_with_default)' "$AGY_SETTINGS")
+      yellow "  ⚠ $AGY_SETTINGS has its own statusLine — statusLine left unchanged"
+      MERGED=$(jq '.clearScrollbackOnResize = false' "$AGY_SETTINGS")
       echo "$MERGED" > "$AGY_SETTINGS"
-      green "  ✓ statusLine merged into $AGY_SETTINGS"
+      green "  ✓ clearScrollbackOnResize=false merged into $AGY_SETTINGS"
+    else
+      MERGED=$(jq --arg cmd "$AGY_STATUS_CMD" '.statusLine = {type: "command", command: $cmd, enabled: true} | .clearScrollbackOnResize = false | del(.stack_with_default)' "$AGY_SETTINGS")
+      echo "$MERGED" > "$AGY_SETTINGS"
+      green "  ✓ statusLine and clearScrollbackOnResize=false merged into $AGY_SETTINGS"
     fi
   else
-    jq -n --arg cmd "$AGY_STATUS_CMD" '{statusLine: {type: "command", command: $cmd, enabled: true}}' > "$AGY_SETTINGS"
-    green "  ✓ created $AGY_SETTINGS with statusLine"
+    jq -n --arg cmd "$AGY_STATUS_CMD" '{statusLine: {type: "command", command: $cmd, enabled: true}, clearScrollbackOnResize: false}' > "$AGY_SETTINGS"
+    green "  ✓ created $AGY_SETTINGS with statusLine and clearScrollbackOnResize=false"
   fi
 fi
 
@@ -190,7 +193,7 @@ fi
 step "Configuring tmux"
 TMUX_CONF="$HOME/.tmux.conf"
 bash "$REPO_DIR/scripts/setup-tmux-conf.sh"
-green "  ✓ $TMUX_CONF (mouse on, vi-copy yank)"
+green "  ✓ $TMUX_CONF (mouse on, smooth scroll, vi-copy yank)"
 
 # ── done ──────────────────────────────────────────────────────────────────────
 echo
@@ -204,15 +207,15 @@ if [ -f "$CLAUDE_DIR/notify.sh" ]; then
   echo "  ~/.claude/notify.sh              — ntfy push on Claude notifications"
 fi
 if [ -f "$CLAUDE_DIR/settings.json" ]; then
-  echo "  ~/.claude/settings.json          — hooks, remote control, statusline, theme"
+  echo "  ~/.claude/settings.json          — hooks, remote control, statusline, theme, tui: default"
 fi
 if [ -d "$GEMINI_CLI_DIR" ] || command -v agy &>/dev/null; then
-  echo "  ~/.gemini/antigravity-cli/settings.json — statusline (context & usage)"
+  echo "  ~/.gemini/antigravity-cli/settings.json — statusline, clearScrollbackOnResize: false"
 fi
 if command -v claude &>/dev/null; then
   echo "  Playwright MCP                   — live browser debugging via claude mcp"
 fi
-echo "  ~/.tmux.conf                     — mouse mode, vi-copy yank"
+echo "  ~/.tmux.conf                     — mouse mode, smooth scroll, vi-copy yank"
 echo
 echo "Restart Claude Code / Antigravity CLI to apply all changes."
 if [ -n "${NTFY_URL:-}" ]; then
