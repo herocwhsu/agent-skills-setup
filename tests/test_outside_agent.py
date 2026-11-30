@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import pty
 import re
 import shlex
 import signal
@@ -344,6 +345,64 @@ def test_precheck_kiro_missing_shell_returns_reason(stubenv, monkeypatch):
 def test_precheck_kiro_alias_missing(stubenv, monkeypatch):
     monkeypatch.setattr(oa, "_gateway_up", lambda: True)
     assert oa.precheck("claude-kiro", dict(os.environ)) == "alias claude-kiro not defined"
+
+
+def test_precheck_kiro_does_not_steal_controlling_tty(tmp_path):
+    master, slave = pty.openpty()
+    script = """
+import fcntl, os, sys, termios
+
+sys.path.insert(0, sys.argv[1])
+import outside_agent as oa
+
+fcntl.ioctl(0, termios.TIOCSCTTY, 0)
+fg_pgrp = os.getpgrp()
+assert os.tcgetpgrp(0) == fg_pgrp
+
+p = os.fork()
+if p == 0:
+    os.setpgid(0, 0)
+    oa._gateway_up = lambda: True
+    env = dict(os.environ)
+    env["HOME"] = sys.argv[2]
+    env.pop("ZDOTDIR", None)
+    res = oa.precheck("claude-kiro", env)
+    os._exit(0 if res == "alias claude-kiro not defined" else 2)
+
+_, st = os.waitpid(p, 0)
+assert os.waitstatus_to_exitcode(st) == 0, st
+after = os.tcgetpgrp(0)
+print(f"fg={fg_pgrp} after={after}", flush=True)
+sys.exit(0 if after == fg_pgrp else 1)
+"""
+    proc = subprocess.Popen(
+        [sys.executable, "-c", script, str(REPO_ROOT / "scripts"), str(tmp_path)],
+        stdin=slave,
+        stdout=slave,
+        stderr=slave,
+        start_new_session=True,
+        close_fds=True,
+    )
+    os.close(slave)
+    out = b""
+    try:
+        while True:
+            try:
+                chunk = os.read(master, 4096)
+            except OSError:
+                break
+            if not chunk:
+                break
+            out += chunk
+    finally:
+        os.close(master)
+    try:
+        rc = proc.wait(timeout=15)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait()
+        raise
+    assert rc == 0, out.decode(errors="replace")
 
 
 def test_run_one_timeout_kills_grandchildren(stubenv, tmp_path):

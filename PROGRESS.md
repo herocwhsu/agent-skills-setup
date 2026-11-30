@@ -2,7 +2,7 @@
 
 ## Current State
 
-**Last Updated:** 2026-11-28
+**Last Updated:** 2026-11-30
 **Active Feature:** none
 **Harness lectures:** 1–15 closed (`docs/harness-creator/lecture-0N/summary.md`).
 - Lecture 10 (why end-to-end testing changes results) closed: e2e_runner ported (5/5 tests), review feedback promotion documented.
@@ -19,6 +19,7 @@
 
 *(Earlier features feat-001 through feat-086 are archived in [docs/progress-archive.md](docs/progress-archive.md); feat-087 to feat-094 in `docs/archive/features/`, feat-095 onward in `feature_list.json`. Per-feature evidence also recorded in `feature_list.json` and `docs/archive/features/`.)*
 
+**Done 2026-11-30:** feat-120: added `start_new_session=True` to `zsh -i -c` in `scripts/outside_agent.py:precheck()` (+ PTY test). Real cause of the 4 `agy` `SIGTTIN` suspensions (`feat-119` did not stop them): Stop-hook `harness-verify.sh` ran `test_outside_agent.py`, whose `zsh -i` stole `/dev/ttys002`'s `tpgid`.
 **Done 2026-11-28:** feat-119: replaced legacy `stty </dev/tty` + `bun` `claude-hud` wrapper in `scripts/setup-host.sh` and live AGY/Claude settings with direct `node` + `statusline.mjs` launcher (to eliminate `agy` `SIGTTIN` idle suspensions).
 **Done 2026-11-28:** feat-118: tmux/agy scrollback (`tui: default`, `clearScrollbackOnResize: false`, `WheelUpPane`/`history-limit` in `setup-tmux-conf.sh`) and pinned `obsidianmd/obsidian-skills` (7 skills installed across all agents).
 **Done 2026-11-26:** feat-117: cve-audit collects exposure, worker AMI metadata, pod-to-worker joins and image-index children, shown as counts (synthetic fixtures only, no real AWS account yet).

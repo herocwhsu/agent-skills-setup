@@ -253,6 +253,8 @@ def precheck(name: str, env: dict[str, str]) -> str | None:
         if not _gateway_up():
             return "kiro-gateway not answering"
         # stdin closed: an interactive zsh with no ~/.zshrc otherwise opens zsh-newuser-install.
+        # Own session: zsh -i opens /dev/tty and calls tcsetpgrp(), which steals the foreground
+        # pgrp from a parent TUI (e.g. agy) running Stop hooks and triggers SIGTTIN on its next read.
         try:
             rc = subprocess.run(
                 [_shell(), "-i", "-c", f"alias {name}"],
@@ -260,6 +262,7 @@ def precheck(name: str, env: dict[str, str]) -> str | None:
                 env=env,
                 timeout=10,
                 stdin=subprocess.DEVNULL,
+                start_new_session=True,
             ).returncode
         except subprocess.TimeoutExpired:
             return "alias check timed out"

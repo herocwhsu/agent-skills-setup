@@ -99,6 +99,20 @@
       ],
       "verification": "bash scripts/harness-verify.sh",
       "evidence": "New tests in scripts/tests/test_statusline_command.sh failed first (4, then 2 after dual review findings), then passed (58 passed, 0 failed). Live ~/.gemini/antigravity-cli/settings.json (mode 0600) and ~/.claude/settings.json updated to Node + statusline.mjs and smoke-tested cleanly. bash scripts/harness-verify.sh passed all 11 gates; dual fresh-context review (correctness/portability: no defects; security/permissions: 3 findings fixed test-first with atomic_write, umask 077 mktemp, and symlink target preservation)."
+    },
+    {
+      "id": "feat-120",
+      "name": "Run kiro precheck zsh -i in a new session to stop agy SIGTTIN",
+      "description": "Adds start_new_session=True to zsh -i -c in scripts/outside_agent.py:precheck() so it cannot open /dev/tty and call tcsetpgrp() from a hook sharing agy's tty (root cause of all four agy SIGTTIN suspensions).",
+      "dependencies": [],
+      "status": "completed",
+      "acceptance_criteria": [
+        "outside_agent.py:precheck() runs zsh -i with start_new_session=True so it cannot steal the caller's tty foreground pgrp",
+        "PTY regression test in tests/test_outside_agent.py fails first and passes after, isolating HOME and ZDOTDIR",
+        "~/.agent-skills-setup/outside_agent.py synced and all 11 harness-verify gates pass"
+      ],
+      "verification": "bash scripts/harness-verify.sh",
+      "evidence": "PTY test test_precheck_kiro_does_not_steal_controlling_tty failed first (fg=84744 after=84746), then passed (235 passed, 1 skipped). Fresh reviewer caught unisolated ZDOTDIR in test, fixed (env.pop) and verified with stub ZDOTDIR/.zshrc. mypy (0 issues/97 files), ruff format, install.sh sync, and 11/11 gates pass."
     }
   ]
 }
