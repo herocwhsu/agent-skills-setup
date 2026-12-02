@@ -19,7 +19,8 @@
 
 *(Earlier features feat-001 through feat-086 are archived in [docs/progress-archive.md](docs/progress-archive.md); feat-087 to feat-094 in `docs/archive/features/`, feat-095 onward in `feature_list.json`. Per-feature evidence also recorded in `feature_list.json` and `docs/archive/features/`.)*
 
-**Done 2026-12-02:** feat-121: agy reviews failed (agy 1.5.22 dropped `gemini-3.8-flash`); now `gemini-4-neon-high` for review and plan, `gemini-4-hydrogen-medium` for implement. `~/.claude/CLAUDE.md` names the old model until `install-agents-md.sh` runs.
+**Done 2026-12-02:** feat-122: `scripts/agent-models.json` says which model each outside agent runs (plan and review: better; implement: normal). `outside_agent.py` passes it with `--model`/`-m`, skips an agent with no entry, and `status` checks the kiro entries against `kiro-cli`. `agy`: better `gemini-4-neon-medium`, normal `gemini-4-hydrogen-medium`. GPT agents: terra and luna. The `codex-kiro` alias dropped `gpt-5.6-sol`. Grok was left out. **Open for the owner:** re-run `setup-codex` and `setup-alias` (they rewrite `~/.zshrc`, which still pins `claude-opus-5.5` and `gpt-5.6-sol`) and `install-agents-md.sh` (host rules copies still say agy reviews on Flash High).
+**Done 2026-12-02:** feat-121: agy reviews failed (agy 1.5.22 dropped `gemini-3.8-flash`); now `gemini-4-neon-high` for review and plan, `gemini-4-hydrogen-medium` for implement (feat-122 replaces these constants with the model table, and plan and review move to `gemini-4-neon-medium`). `~/.claude/CLAUDE.md` names the old model until `install-agents-md.sh` runs.
 **Done 2026-11-30:** feat-120: added `start_new_session=True` to `zsh -i -c` in `scripts/outside_agent.py:precheck()` (+ PTY test). Real cause of the 4 `agy` `SIGTTIN` suspensions (`feat-119` did not stop them): Stop-hook `harness-verify.sh` ran `test_outside_agent.py`, whose `zsh -i` stole `/dev/ttys002`'s `tpgid`.
 **Done 2026-11-28:** feat-119: replaced legacy `stty </dev/tty` + `bun` `claude-hud` wrapper in `scripts/setup-host.sh` and live AGY/Claude settings with direct `node` + `statusline.mjs` launcher (to eliminate `agy` `SIGTTIN` idle suspensions).
 **Done 2026-11-28:** feat-118: tmux/agy scrollback (`tui: default`, `clearScrollbackOnResize: false`, `WheelUpPane`/`history-limit` in `setup-tmux-conf.sh`) and pinned `obsidianmd/obsidian-skills` (7 skills installed across all agents).
@@ -83,9 +84,7 @@ a live agy run in a clone wrote `declare -A` and the Stop hook blocked it on bas
 - **Handy branch test skipped (owner, 2026-11-16):** closed without the Mac build test; the fork's
   `main` and `local/zh-tw-default` stay as pushed 2026-10-22.
 
-- **agy model by task (owner, 2026-11-03):** reviews run on Gemini 3.8 Flash High (the
-  default pin); Gemini 4 Argon (`--model gemini-4-argon-high`) is for hard decisions,
-  investigation and planning. Supersedes the 2026-10-29 Argon review pin (987b146).
+- **agy model by task (owner, 2026-11-03), superseded 2026-12-02:** models now come from `scripts/agent-models.json` (feat-122); `gemini-3.8-flash-high` is gone from `agy models`.
 
 - **feat-099 moves to hangar (owner, 2026-10-25):** failed checks printing reason, message and
   events per object is Kubernetes-specific and only hangar's playbooks need it; sync delivers hooks,
@@ -101,7 +100,7 @@ a live agy run in a clone wrote `declare -A` and the Stop hook blocked it on bas
   family; `outside-agent.sh` no longer exits 3 for a same-family review. High-risk changes get
   two subagents in parallel (correctness; security and permissions); an outside agent is
   optional and never holds the commit (owner, after agy spent 4,792 s on 9 attempts for 2
-  answers). agy reviews on `gemini-3.8-flash-high`.
+  answers).
 - **Case-sensitive filesystem assumed repo-wide (owner, 2026-10-07):** All host environments, Docker
   containers, and CI operate on case-sensitive filesystems. New hooks and guards must not add
   case-insensitive fallback logic (e.g. checking both lowercase and uppercase variations).

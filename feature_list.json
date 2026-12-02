@@ -95,6 +95,25 @@
         "subagents": 0,
         "subagent_output_tokens": 0
       }
+    },
+    {
+      "id": "feat-122",
+      "name": "Per-agent model table for outside agents",
+      "description": "scripts/agent-models.json names the better (plan, review) and normal (implement) model per outside agent; outside_agent.py reads it, passes it through each CLI's own flag, skips an agent with no entry, and `status` checks kiro entries against kiro-cli. It replaces feat-121's hardcoded agy constants and the codex-kiro alias moves from gpt-5.6-sol to gpt-5.6-luna. Grok is out of scope.",
+      "dependencies": [
+        "feat-121"
+      ],
+      "status": "completed",
+      "acceptance_criteria": [
+        "build_argv passes the table model as --model (claude, claude-kiro, agy) or -m (codex, codex-kiro); investigate and review use better, delegate uses normal; explicit --model still overrides and runs agy only",
+        "an agent with no table entry, or a broken table, is skipped with a stated reason or exits 2 with one line; it never runs on a CLI default or the caller's family",
+        "outside-agent.sh status prints models: ok, a problem line, or SKIP when kiro-cli is missing or fails",
+        "the codex-kiro alias no longer pins gpt-5.6-sol and a test keeps both kiro aliases equal to the table's normal model",
+        "agent-models.json is copied to ~/.agent-skills-setup and listed in _lib.sh runtime_files and _gate_names.RUNTIME_FILES",
+        "agy better is gemini-4-neon-medium and normal is gemini-4-hydrogen-medium (owner, 2026-12-03); feat-121's AGY_REVIEW_MODEL and AGY_IMPLEMENT_MODEL constants are gone"
+      ],
+      "verification": "bash scripts/harness-verify.sh",
+      "evidence": "Each task's tests failed first, then passed (tests/test_outside_agent.py 261 passed, 1 skipped; run-tests --fast 112 passed, 0 failed); mypy 0 issues/97 files; harness-verify 11/11 gates. Live: codex-kiro -m gpt-5.6-luna printed model: gpt-5.6-luna; claude-kiro --model claude-haiku-5.5 gave modelUsage for that model only; all five agy candidates probed on 2026-12-02 answered OK and gemini-4-neon-medium answered OK on 2026-12-03 and a real agy review through outside-agent.sh exited 0; status printed models: ok. tests/test_gate_experiment.py caught a missed RUNTIME_FILES mirror, fixed in fec480d. Two fresh-context reviewers (correctness; security and permissions) on 06981dd..fec480d found no code defects; one stale rules line fixed in e0a1376. Not verified live: plain codex -m gpt-5.6-terra and plain claude --model opus (no login on this machine). Rebased onto feat-121 (35fdfff): conflicts in outside_agent.py, its tests, the rules line and the state files resolved by keeping the table and dropping the constants."
     }
   ]
 }
