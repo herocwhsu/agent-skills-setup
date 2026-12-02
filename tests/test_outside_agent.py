@@ -1841,3 +1841,13 @@ def test_status_reports_a_bad_table_without_a_traceback(stubenv, monkeypatch):
     lines = r.stdout.splitlines()
     assert lines[0].startswith("conf: ")
     assert lines[-1].startswith("models: ") and "\n" not in lines[-1]
+
+
+def test_kiro_aliases_use_the_table_normal_model(monkeypatch):
+    monkeypatch.delenv("OUTSIDE_AGENT_MODELS", raising=False)
+    gateway = (REPO_ROOT / "skills/infra/kiro-gateway/lib/kiro-gateway.sh").read_text()
+    claude = re.search(r"ANTHROPIC_MODEL=([A-Za-z0-9.-]+)", gateway)
+    codex = re.search(r"-c model=([A-Za-z0-9.-]+)", gateway)
+    assert claude and codex
+    assert claude.group(1) == oa.model_for("claude-kiro", "delegate")
+    assert codex.group(1) == oa.model_for("codex-kiro", "delegate")
