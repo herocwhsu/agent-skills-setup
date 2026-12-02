@@ -171,11 +171,21 @@ def test_build_argv_review_is_read_only():
     assert "read-only" in codex and codex[-1] == "p"
 
 
-def test_build_argv_agy_reviews_at_high_effort():
+def test_build_argv_agy_review_and_plan_use_neon_high_and_implement_uses_hydrogen_medium():
     review = oa.build_argv("agy", "p", "review", False)
-    assert review[review.index("--effort") + 1] == "high"
-    assert review.index("--effort") < review.index("-p")
-    assert "--effort" not in oa.build_argv("agy", "p", "delegate", False)
+    assert review[review.index("--model") + 1] == "gemini-4-neon-high"
+    plan = oa.build_argv("agy", "p", "delegate", False)
+    assert plan[plan.index("--model") + 1] == "gemini-4-neon-high"
+    assert plan[plan.index("--mode") + 1] == "plan"
+    implement = oa.build_argv("agy", "p", "delegate", True)
+    assert implement[implement.index("--model") + 1] == "gemini-4-hydrogen-medium"
+    assert implement[implement.index("--mode") + 1] == "accept-edits"
+    for argv in (review, plan, implement):
+        assert "--effort" not in argv
+
+
+def test_build_argv_agy_investigate_keeps_the_agy_default_model():
+    assert "--model" not in oa.build_argv("agy", "p", "investigate", False)
 
 
 def test_build_argv_agy_review_is_held_by_its_allowlist_not_skipped():
@@ -184,7 +194,7 @@ def test_build_argv_agy_review_is_held_by_its_allowlist_not_skipped():
     review = oa.build_argv("agy", "p", "review", False)
     assert "--dangerously-skip-permissions" not in review
     assert "--mode" not in review
-    assert review[review.index("--model") + 1] == "gemini-3.8-flash-high"
+    assert review[review.index("--model") + 1] == oa.AGY_REVIEW_MODEL
     assert review[-2] == "-p" and review[-1].endswith("\n\np")
     assert "do not run tests" in review[-1]
     assert "inside this repository" in review[-1]

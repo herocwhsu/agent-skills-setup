@@ -291,9 +291,11 @@ def precheck(name: str, env: dict[str, str]) -> str | None:
     return None
 
 
-# Pinned by the owner (2026-11-03): Flash High for reviews; Gemini 4 Argon is chosen with
-# --model for hard decisions, investigation and plans.
-AGY_REVIEW_MODEL = "gemini-3.8-flash-high"
+# Pinned by the owner (2026-12-02), after agy 1.5.22 stopped serving gemini-3.8-flash:
+# Neon High for reviews and plan-mode delegation, Hydrogen Medium for implementation.
+# A model name ends in its effort level, so none of these passes --effort.
+AGY_REVIEW_MODEL = "gemini-4-neon-high"
+AGY_IMPLEMENT_MODEL = "gemini-4-hydrogen-medium"
 AGY_REVIEW_NOTE = (
     "The test and gate output is in this prompt: do not run tests, gates, or install, update "
     "or sync scripts. Read code with your file viewing and search tools, on files inside this "
@@ -460,8 +462,6 @@ def build_argv(
             "agy",
             "--model",
             AGY_REVIEW_MODEL,
-            "--effort",
-            "high",
             "-p",
             f"{AGY_REVIEW_NOTE}\n\n{prompt}",
         ]
@@ -469,7 +469,8 @@ def build_argv(
         argv = ["agy", "--dangerously-skip-permissions", *chosen, "-p", prompt]
     else:
         perm = ["--mode", "accept-edits" if allow_edits else "plan"]
-        argv = ["agy", "--dangerously-skip-permissions", *perm, *chosen, "-p", prompt]
+        default = ["--model", AGY_IMPLEMENT_MODEL if allow_edits else AGY_REVIEW_MODEL]
+        argv = ["agy", "--dangerously-skip-permissions", *perm, *(chosen or default), "-p", prompt]
     if KINDS[name].group == "kiro":
         return [_shell(), "-i", "-c", shlex.join(argv)]
     return argv

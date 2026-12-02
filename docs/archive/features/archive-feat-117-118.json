@@ -1,0 +1,44 @@
+{
+  "features": [
+    {
+      "id": "feat-117",
+      "name": "cve-audit collects exposure, worker AMI metadata and image-index children",
+      "description": "Wires the six tested but unused helpers into the collector. Pods join to workers, EC2 discovery adds the managed-resource retry, exposure counts load balancers with healthy workload targets, and an ECR image index resolves to the child digest per live architecture. Facts go to a per-environment context shown as counts; shards and verdicts are unchanged.",
+      "dependencies": [
+        "feat-114"
+      ],
+      "status": "completed",
+      "acceptance_criteria": [
+        "Spec cases 1-4 and 7 pass through the collector with synthetic fixtures",
+        "Exposure never changes a verdict; a failed read is a recorded skip",
+        "A live architecture with no child image leaves the parent unscanned and the artifact INCONCLUSIVE",
+        "The report carries counts only: no instance, AMI, IP, ARN or digest"
+      ],
+      "verification": "bash scripts/harness-verify.sh",
+      "evidence": "New tests failed first (12 red), then 487 skill tests pass; mypy clean. Mutation checks on the workload filter, unscanned parent, managed retry (both triggers), scheme count, arch selection, caps and the unknown-architecture guard all killed after two survivors were closed with tests. A first-pass bug (an unjoinable parent was scanned and could read PATCHED) was caught by a test. Two fresh reviewers (correctness; security and privacy): no leak or argv defect. Fixed test-first: an index with no known live architecture vanished without a skip, workers hidden from EC2 or without an instance id were not recorded, pending pods inflated the worker count, and three resource limits (child images 16, target groups 20 per load balancer, RecursionError on a nested manifest). AWS shapes follow the CLI docs and ran only against synthetic fixtures; not run on a real account. Known and accepted: describe-instances lists the whole region (a 5 MB cap drops metadata with a recorded skip); IP matching ignores overlapping VPC CIDRs.",
+      "execution_summary": {
+        "run_id": "60275bbc-1a06af05d8",
+        "output_tokens": 40518,
+        "wall_time_ms": 40955779,
+        "active_turn_time_ms": 613374,
+        "subagents": 0,
+        "subagent_output_tokens": 0
+      }
+    },
+    {
+      "id": "feat-118",
+      "name": "Fix tmux/agy scrollback setup and register obsidian-skills",
+      "description": "Configures Claude tui=default in claude-settings-patch.json, sets clearScrollbackOnResize=false in setup-host.sh for Antigravity CLI, adds smooth-scroll and vi-copy defaults to setup-tmux-conf.sh while preserving user overrides, and registers pinned obsidianmd/obsidian-skills in registry.txt.",
+      "dependencies": [],
+      "status": "completed",
+      "acceptance_criteria": [
+        "claude-settings-patch.json sets tui to default",
+        "setup-host.sh sets clearScrollbackOnResize to false on fresh and existing AGY settings without touching foreign statusLine",
+        "setup-tmux-conf.sh adds mode-keys vi, history-limit 50000, WheelUpPane copy-mode binding, and MouseDragEnd1Pane yank without duplicating custom user rules",
+        "registry.txt pins obsidianmd/obsidian-skills at 9c9560a870fd490b0e1a847f2c8401a50e2d931d under plugins/obsidian/skills and install.sh installs all 7 skills"
+      ],
+      "verification": "bash scripts/harness-verify.sh",
+      "evidence": "bash scripts/harness-verify.sh passed all 11 gates (registry, types, tests, skill paths, bash compat, cred backends, hook wiring, state layer, clean state, runtime drift, secret scan). Dual fresh-context review (correctness; security/permissions): no confirmed correctness defects and no high/critical security issues; 3 pre-existing low-severity setup-host.sh AGY settings edge cases noted (0644 mode on fresh file, 0-byte file, non-object statusLine). All 7 obsidian-skills installed and verified across agent skill directories."
+    }
+  ]
+}
