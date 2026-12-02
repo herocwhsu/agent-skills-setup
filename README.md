@@ -541,7 +541,7 @@ only print what changed.
 outside-agent.sh run --purpose review --from claude -- "Review this diff: ..."
 outside-agent.sh run --purpose delegate --from claude --allow-edits --cwd ~/repo -- "..."
 outside-agent.sh run --purpose review --from gemini --model claude-opus-5-5 --effort high -- "..."
-outside-agent.sh status          # conf plus any rate-limit or login penalties
+outside-agent.sh status          # conf, penalties, and a models: check of the kiro table entries
 outside-agent.sh reset kiro      # clear a penalty early (kind, group, or all)
 outside-agent.sh init --force    # re-detect and rewrite the conf
 ```
@@ -568,13 +568,29 @@ On exit 0, a successful answer counts only when the output is not itself a short
 status message such as `Not logged in` or `Usage limit reached`. An answer that just
 mentions "quota" or "401" is still an answer.
 
-`--model` picks one of agy's models (`agy models`: Gemini 3.8 Flash, Gemini 4 Argon,
-Claude Opus and Sonnet 5.5, GPT-OSS 120B) and tries agy only; with no agy in the conf it
-exits 2. `--effort` (low, medium, high) needs `--model` and must match a level the name
-already ends in, or agy refuses it. The run log records the model and the family its
-name implies (`claude-`, `gpt-`, `gemini-`), not agy's own gemini. Reviews without
-`--model` run on `gemini-3.8-flash-high`; pass `--model gemini-4-argon-high` for hard
-decisions, investigation and plans.
+### Models per agent
+
+Each agent runs on the model its tier names in
+[`scripts/agent-models.json`](scripts/agent-models.json). `investigate` and `review`
+use the better model (plan and review), `delegate` uses the normal model (implement).
+An agent with no entry in the table is skipped, and the skip reason is printed.
+
+| Agent | Better (plan, review) | Normal (implement) | Cost |
+|---|---|---|---|
+| `claude-kiro` | `claude-opus-5.5` | `claude-sonnet-5.5` | kiro credits, 2.00x and 1.30x |
+| `codex-kiro` | `gpt-5.6-terra` | `gpt-5.6-luna` | kiro credits, 2.20x and 0.60x |
+| `claude` | `opus` | `sonnet` | subscription |
+| `codex` | `gpt-5.6-terra` | `gpt-5.6-luna` | subscription |
+| `agy` | `gemini-pro-orchestrator` | `gemini-4-hydrogen-medium` | subscription |
+
+Credit multipliers come from `kiro-cli chat --list-models`. `outside-agent.sh status`
+prints a `models:` line that checks the kiro entries against that list: `models: ok`,
+one line per problem, or `models: SKIP (...)` when kiro-cli is missing or fails.
+
+`--model` takes a model name from `agy models`, overrides the table, and tries agy only;
+with no agy in the conf it exits 2. `--effort` (low, medium, high) needs `--model` and
+must match a level the name already ends in, or agy refuses it. The run log records the
+model and the family its name implies (`claude-`, `gpt-`, `gemini-`), not agy's own gemini.
 
 ### Review flow
 
