@@ -171,36 +171,69 @@ def test_build_argv_review_is_read_only():
     assert "read-only" in codex and codex[-1] == "p"
 
 
-def test_build_argv_agy_review_and_plan_use_neon_high_and_implement_uses_hydrogen_medium():
-    review = oa.build_argv("agy", "p", "review", False)
-    assert review[review.index("--model") + 1] == "gemini-4-neon-high"
-    plan = oa.build_argv("agy", "p", "delegate", False)
-    assert plan[plan.index("--model") + 1] == "gemini-4-neon-high"
-    assert plan[plan.index("--mode") + 1] == "plan"
-    implement = oa.build_argv("agy", "p", "delegate", True)
-    assert implement[implement.index("--model") + 1] == "gemini-4-hydrogen-medium"
-    assert implement[implement.index("--mode") + 1] == "accept-edits"
-    for argv in (review, plan, implement):
+def test_build_argv_agy_uses_the_table_without_effort(monkeypatch):
+    monkeypatch.delenv("OUTSIDE_AGENT_MODELS", raising=False)
+    table = oa.load_models()["agy"]
+    for purpose, tier in (("review", "better"), ("investigate", "better"), ("delegate", "normal")):
+        argv = oa.build_argv("agy", "p", purpose, False)
+        assert argv[argv.index("--model") + 1] == table[tier]
+        assert argv.index("--model") < argv.index("-p")
         assert "--effort" not in argv
 
 
-def test_build_argv_agy_investigate_keeps_the_agy_default_model():
-    assert "--model" not in oa.build_argv("agy", "p", "investigate", False)
-
-
-def test_build_argv_agy_review_is_held_by_its_allowlist_not_skipped():
+def test_build_argv_agy_review_is_held_by_its_allowlist_not_skipped(monkeypatch):
+    monkeypatch.delenv("OUTSIDE_AGENT_MODELS", raising=False)
     # --mode plan only asks agy to plan and --dangerously-skip-permissions approved every
     # tool, so a "read-only" review ran install.sh; headless agy denies what is not allowed.
     review = oa.build_argv("agy", "p", "review", False)
     assert "--dangerously-skip-permissions" not in review
     assert "--mode" not in review
-    assert review[review.index("--model") + 1] == oa.AGY_REVIEW_MODEL
     assert review[-2] == "-p" and review[-1].endswith("\n\np")
     assert "do not run tests" in review[-1]
     assert "inside this repository" in review[-1]
     assert "file viewing and search tools" in review[-1]
     delegate = oa.build_argv("agy", "p", "delegate", True)
     assert "--dangerously-skip-permissions" in delegate and delegate[-1] == "p"
+
+
+def test_build_argv_passes_the_table_model(monkeypatch):
+    monkeypatch.delenv("OUTSIDE_AGENT_MODELS", raising=False)
+
+    def kiro(argv):
+        assert argv[:3] == [oa._shell(), "-i", "-c"]
+        return shlex.split(argv[3])
+
+    review = kiro(oa.build_argv("claude-kiro", "p", "review", False))
+    assert review[review.index("--model") + 1] == "claude-opus-5.5"
+    assert review.index("--model") < review.index("--allowedTools")
+    delegate = kiro(oa.build_argv("claude-kiro", "p", "delegate", False))
+    assert delegate[delegate.index("--model") + 1] == "claude-sonnet-5.5"
+    for purpose, model in (("review", "opus"), ("delegate", "sonnet")):
+        argv = oa.build_argv("claude", "p", purpose, False)
+        assert argv[argv.index("--model") + 1] == model
+        assert argv.index("--model") < len(argv) - 1
+        assert argv[-1] == "p"
+    for name in ("codex-kiro", "codex"):
+        for purpose, model in (("review", "gpt-5.6-terra"), ("delegate", "gpt-5.6-luna")):
+            built = oa.build_argv(name, "p", purpose, False)
+            argv = kiro(built) if name == "codex-kiro" else built
+            assert argv[argv.index("-m") + 1] == model
+            assert argv.index("--skip-git-repo-check") < argv.index("-m") < argv.index("-s")
+
+
+def test_explicit_model_beats_the_table(monkeypatch):
+    monkeypatch.delenv("OUTSIDE_AGENT_MODELS", raising=False)
+    argv = oa.build_argv("agy", "p", "review", False, model="claude-opus-5-5")
+    assert argv[argv.index("--model") + 1] == "claude-opus-5-5"
+    assert argv.count("--model") == 1
+
+
+def test_build_argv_raises_when_the_table_has_no_model(tmp_path, monkeypatch):
+    path = tmp_path / "models.json"
+    path.write_text('{"agy": {"better": "m1"}}')
+    monkeypatch.setenv("OUTSIDE_AGENT_MODELS", str(path))
+    with pytest.raises(ValueError):
+        oa.build_argv("claude-kiro", "p", "review", False)
 
 
 def test_build_argv_agy_review_takes_a_chosen_model_and_effort():
@@ -944,6 +977,66 @@ def test_cli_bad_model_or_effort_exits_2_without_running(stubenv, extra, msg):
     assert not (home / "called").exists() and att == []
 
 
+def test_run_skips_an_agent_missing_from_the_table(stubenv, tmp_path, monkeypatch):
+    bin_, home = stubenv
+    table = tmp_path / "models.json"
+    table.write_text('{"agy": {"better": "m1", "normal": "m2"}}')
+    monkeypatch.setenv("OUTSIDE_AGENT_MODELS", str(table))
+    monkeypatch.setenv("OUTSIDE_AGENT_SKIP_KEYCHAIN", "1")
+    _stub(bin_, "claude-kiro", "touch " + str(home / "kiro-called") + "; echo FROM-KIRO")
+    _stub(bin_, "agy", "echo FROM-AGY")
+    _conf(home, "claude-kiro", "agy")
+    r = cli("run", "--purpose", "review", "--from", "openai", "--", "p")
+    assert r.returncode == 0 and r.stdout.strip() == "FROM-AGY", r.stderr
+    assert "claude-kiro(no model in table for review)" in r.stderr
+    assert not (home / "kiro-called").exists()
+    rows = [a for a in _attempts(home) if a["agent"] == "claude-kiro"]
+    assert [(a["result"], a["reason"]) for a in rows] == [
+        ("skipped", "no model in table for review")
+    ]
+
+
+def test_run_exits_2_on_a_broken_table(stubenv, tmp_path, monkeypatch):
+    bin_, home = stubenv
+    table = tmp_path / "models.json"
+    table.write_text("{not json")
+    monkeypatch.setenv("OUTSIDE_AGENT_MODELS", str(table))
+    _stub(bin_, "agy", "touch " + str(home / "called") + "; echo OK")
+    _conf(home, "agy")
+    r = cli("run", "--purpose", "review", "--from", "claude", "--", "p")
+    assert r.returncode == 2 and str(table) in r.stderr and "Traceback" not in r.stderr
+    assert not (home / "called").exists()
+
+
+def test_run_with_explicit_model_ignores_the_table(stubenv, tmp_path, monkeypatch):
+    bin_, home = stubenv
+    table = tmp_path / "models.json"
+    table.write_text("{}")
+    monkeypatch.setenv("OUTSIDE_AGENT_MODELS", str(table))
+    _stub(bin_, "agy", 'printf "%s\\n" "$@" > ' + str(home / "agy-argv") + "; echo FROM-AGY")
+    _conf(home, "agy")
+    r = cli(
+        "run", "--purpose", "review", "--from", "claude", "--model", "gemini-4-argon", "--", "p"
+    )
+    assert r.returncode == 0 and r.stdout.strip() == "FROM-AGY", r.stderr
+    argv = (home / "agy-argv").read_text().splitlines()
+    assert argv[argv.index("--model") + 1] == "gemini-4-argon"
+
+
+def test_probe_reports_a_missing_table_entry_instead_of_raising(stubenv, tmp_path, monkeypatch):
+    bin_, home = stubenv
+    table = tmp_path / "models.json"
+    table.write_text('{"claude": {"better": "opus", "normal": "sonnet"}}')
+    monkeypatch.setenv("OUTSIDE_AGENT_MODELS", str(table))
+    _stub(bin_, "agy", "echo OK")
+    assert oa._probe("agy", str(home)) == ("agy", "no model in table")
+    table.write_text('{"agy": {"better": "m1", "normal": "m2"}}')
+    assert oa._probe("agy", str(home)) == ("agy", "ok")
+    table.write_text("{not json")
+    name, why = oa._probe("agy", str(home))
+    assert name == "agy" and str(table) in why and "\n" not in why
+
+
 def test_cli_without_model_logs_no_model(stubenv):
     r, att = _run_agy(stubenv, "echo OK")
     assert r.returncode == 0 and "model" not in att[0] and att[0]["family"] == "gemini"
@@ -1601,7 +1694,8 @@ def test_run_one_marks_the_purpose_for_the_agents_hooks(stubenv, monkeypatch):
     assert oa.run_one("agy", "p", "delegate", False, 10, None) == ("ok", "purpose=delegate")
 
 
-def test_model_for_follows_the_table():
+def test_model_for_follows_the_table(monkeypatch):
+    monkeypatch.delenv("OUTSIDE_AGENT_MODELS", raising=False)
     assert oa.model_for("codex-kiro", "review") == "gpt-5.6-terra"
     assert oa.model_for("codex-kiro", "investigate") == "gpt-5.6-terra"
     assert oa.model_for("codex-kiro", "delegate") == "gpt-5.6-luna"
@@ -1609,7 +1703,8 @@ def test_model_for_follows_the_table():
     assert oa.model_for("claude-kiro", "review") == "claude-opus-5.5"
 
 
-def test_table_covers_every_kind_with_both_tiers():
+def test_table_covers_every_kind_with_both_tiers(monkeypatch):
+    monkeypatch.delenv("OUTSIDE_AGENT_MODELS", raising=False)
     table = oa.load_models()
     for name in oa.KINDS:
         assert table[name]["better"] and table[name]["normal"]

@@ -3,5 +3,5 @@
   "codex-kiro": {"better": "gpt-5.6-terra", "normal": "gpt-5.6-luna"},
   "claude": {"better": "opus", "normal": "sonnet"},
   "codex": {"better": "gpt-5.6-terra", "normal": "gpt-5.6-luna"},
-  "agy": {"better": "gemini-pro-orchestrator", "normal": "gemini-4-hydrogen-medium"}
+  "agy": {"better": "gemini-4-neon-medium", "normal": "gemini-4-hydrogen-medium"}
 }

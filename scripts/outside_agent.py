@@ -291,11 +291,6 @@ def precheck(name: str, env: dict[str, str]) -> str | None:
     return None
 
 
-# Pinned by the owner (2026-12-02), after agy 1.5.22 stopped serving gemini-3.8-flash:
-# Neon High for reviews and plan-mode delegation, Hydrogen Medium for implementation.
-# A model name ends in its effort level, so none of these passes --effort.
-AGY_REVIEW_MODEL = "gemini-4-neon-high"
-AGY_IMPLEMENT_MODEL = "gemini-4-hydrogen-medium"
 AGY_REVIEW_NOTE = (
     "The test and gate output is in this prompt: do not run tests, gates, or install, update "
     "or sync scripts. Read code with your file viewing and search tools, on files inside this "
@@ -447,13 +442,18 @@ def build_argv(
     model: str | None = None,
     effort: str | None = None,
 ) -> list[str]:
+    effective = model or model_for(name, purpose)
+    if effective is None:
+        raise ValueError(f"no model in table for {name} {purpose}")
     # agy rejects an --effort that differs from the level a model name ends in, so a
-    # chosen model gets --effort only when one was asked for.
-    chosen = ["--model", model, *(["--effort", effort] if effort else [])] if model else []
+    # model gets --effort only when one was asked for.
+    chosen = ["--model", effective, *(["--effort", effort] if effort else [])]
     if name == "claude-kiro":
         if purpose == "review":
             argv = [
                 name,
+                "--model",
+                effective,
                 "--allowedTools",
                 ",".join(f"Bash(git {c} *)" for c in _REVIEW_GIT)
                 + ",Bash(cat *),Bash(grep *),Read,Glob,Grep",
@@ -463,47 +463,56 @@ def build_argv(
                 prompt,
             ]
         elif purpose == "investigate":
-            argv = [name, "--allowedTools", "Bash,Read,Glob,Grep", "-p", prompt]
+            argv = [
+                name,
+                "--model",
+                effective,
+                "--allowedTools",
+                "Bash,Read,Glob,Grep",
+                "-p",
+                prompt,
+            ]
         elif allow_edits:
-            argv = [name, "-p", "--dangerously-skip-permissions", prompt]
+            argv = [name, "--model", effective, "-p", "--dangerously-skip-permissions", prompt]
         else:
-            argv = [name, "--allowedTools", "Bash,Read,Glob,Grep", "-p", prompt]
+            argv = [
+                name,
+                "--model",
+                effective,
+                "--allowedTools",
+                "Bash,Read,Glob,Grep",
+                "-p",
+                prompt,
+            ]
     elif name == "claude":
         mode = "acceptEdits" if (purpose == "delegate" and allow_edits) else "plan"
-        argv = [name, "-p", "--permission-mode", mode, prompt]
+        argv = [name, "--model", effective, "-p", "--permission-mode", mode, prompt]
     elif name == "codex-kiro":
+        codex_head = ["exec", "--skip-git-repo-check", "-m", effective]
         if purpose == "investigate":
-            argv = [name, "exec", "--skip-git-repo-check", "-s", "danger-full-access", prompt]
+            argv = [name, *codex_head, "-s", "danger-full-access", prompt]
         elif purpose == "delegate" and allow_edits:
-            argv = [name, "exec", "--skip-git-repo-check", "-s", "workspace-write", prompt]
+            argv = [name, *codex_head, "-s", "workspace-write", prompt]
         else:
-            argv = [name, "exec", "--skip-git-repo-check", "-s", "read-only", prompt]
+            argv = [name, *codex_head, "-s", "read-only", prompt]
     elif name == "codex":
+        codex_head = ["exec", "--skip-git-repo-check", "-m", effective]
         if purpose == "investigate":
-            argv = [name, "exec", "--skip-git-repo-check", "-s", "danger-full-access", prompt]
+            argv = [name, *codex_head, "-s", "danger-full-access", prompt]
         elif purpose == "delegate" and allow_edits:
-            argv = [name, "exec", "--skip-git-repo-check", "-s", "workspace-write", prompt]
+            argv = [name, *codex_head, "-s", "workspace-write", prompt]
         else:
-            argv = [name, "exec", "--skip-git-repo-check", "-s", "read-only", prompt]
-    elif purpose == "review" and model:
-        argv = ["agy", *chosen, "-p", f"{AGY_REVIEW_NOTE}\n\n{prompt}"]
+            argv = [name, *codex_head, "-s", "read-only", prompt]
     elif purpose == "review":
         # Headless agy refuses any tool outside the allowlist in its settings.json
         # (written by `outside-agent.sh allow-agy`) and then ends the run with no output, so the prompt steers it
-        # off tests and scripts. At its default effort agy passed a real bug, 2026-10-18.
-        argv = [
-            "agy",
-            "--model",
-            AGY_REVIEW_MODEL,
-            "-p",
-            f"{AGY_REVIEW_NOTE}\n\n{prompt}",
-        ]
+        # off tests and scripts.
+        argv = ["agy", *chosen, "-p", f"{AGY_REVIEW_NOTE}\n\n{prompt}"]
     elif purpose == "investigate":
         argv = ["agy", "--dangerously-skip-permissions", *chosen, "-p", prompt]
     else:
         perm = ["--mode", "accept-edits" if allow_edits else "plan"]
-        default = ["--model", AGY_IMPLEMENT_MODEL if allow_edits else AGY_REVIEW_MODEL]
-        argv = ["agy", "--dangerously-skip-permissions", *perm, *(chosen or default), "-p", prompt]
+        argv = ["agy", "--dangerously-skip-permissions", *perm, *chosen, "-p", prompt]
     if KINDS[name].group == "kiro":
         return [_shell(), "-i", "-c", shlex.join(argv)]
     return argv
@@ -801,6 +810,12 @@ def cmd_run(a: argparse.Namespace) -> int:
             return 2
         conf = ["agy"]
     model = a.model
+    if not model:
+        try:
+            load_models()
+        except ModelsError as e:
+            _say(str(e))
+            return 2
     state = load_state()
     now = _now()
     order, skipped = order_candidates(conf, state, now, a.purpose, a.from_)
@@ -825,6 +840,11 @@ def cmd_run(a: argparse.Namespace) -> int:
                 cwd=a.cwd,
                 model=model,
             )
+            continue
+        if not model and model_for(name, a.purpose) is None:
+            no_model = f"no model in table for {a.purpose}"
+            notes.append(f"{name}({no_model})")
+            _log_attempt(name, a.purpose, a.from_, "skipped", 0, no_model, cwd=a.cwd)
             continue
         why = precheck(name, env)
         if why:
@@ -922,6 +942,11 @@ def _probe(name: str, cwd: str) -> tuple[str, str]:
     why = precheck(name, dict(os.environ))
     if why:
         return name, why
+    try:
+        if model_for(name, "review") is None:
+            return name, "no model in table"
+    except ModelsError as e:
+        return name, str(e).splitlines()[0][:200]
     cls, out = run_one(name, "Reply with exactly: OK", "review", False, 60, cwd)
     return name, ("ok" if cls == "ok" else (out.splitlines() or [cls])[-1][:60])
 
