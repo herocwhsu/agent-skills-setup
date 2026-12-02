@@ -406,6 +406,39 @@ def model_family(model: str) -> str:
     return next((f for p, f in _MODEL_FAMILIES if model.startswith(p)), "unknown")
 
 
+TIER_BY_PURPOSE = {"investigate": "better", "review": "better", "delegate": "normal"}
+
+
+class ModelsError(Exception):
+    pass
+
+
+def models_path() -> Path:
+    override = os.environ.get("OUTSIDE_AGENT_MODELS")
+    return Path(override) if override else Path(__file__).resolve().parent / "agent-models.json"
+
+
+def load_models() -> dict[str, dict[str, str]]:
+    path = models_path()
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError) as e:
+        raise ModelsError(f"{path}: cannot read model table: {e}") from e
+    if not isinstance(data, dict):
+        raise ModelsError(f"{path}: model table must be a JSON object")
+    for agent, tiers in data.items():
+        if not isinstance(tiers, dict):
+            raise ModelsError(f"{path}: {agent}: expected an object of tier to model")
+        for tier, model in tiers.items():
+            if not isinstance(model, str) or not MODEL_RE.match(model):
+                raise ModelsError(f"{path}: {agent}.{tier}: invalid model {model!r}")
+    return data
+
+
+def model_for(name: str, purpose: str) -> str | None:
+    return load_models().get(name, {}).get(TIER_BY_PURPOSE[purpose])
+
+
 def build_argv(
     name: str,
     prompt: str,

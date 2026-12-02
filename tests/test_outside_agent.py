@@ -1599,3 +1599,48 @@ def test_run_one_marks_the_purpose_for_the_agents_hooks(stubenv, monkeypatch):
     _stub(bin_, "agy", 'echo "purpose=$OUTSIDE_AGENT_PURPOSE"')
     assert oa.run_one("agy", "p", "review", False, 10, None) == ("ok", "purpose=review")
     assert oa.run_one("agy", "p", "delegate", False, 10, None) == ("ok", "purpose=delegate")
+
+
+def test_model_for_follows_the_table():
+    assert oa.model_for("codex-kiro", "review") == "gpt-5.6-terra"
+    assert oa.model_for("codex-kiro", "investigate") == "gpt-5.6-terra"
+    assert oa.model_for("codex-kiro", "delegate") == "gpt-5.6-luna"
+    assert oa.model_for("claude-kiro", "delegate") == "claude-sonnet-5.5"
+    assert oa.model_for("claude-kiro", "review") == "claude-opus-5.5"
+
+
+def test_table_covers_every_kind_with_both_tiers():
+    table = oa.load_models()
+    for name in oa.KINDS:
+        assert table[name]["better"] and table[name]["normal"]
+        for value in table[name].values():
+            assert "sol" not in value and "grok" not in value
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        None,
+        "{not json",
+        "[]",
+        '{"agy": {"better": "x y", "normal": "a"}}',
+        '{"agy": {"better": "", "normal": "a"}}',
+        '{"agy": {"better": 3, "normal": "a"}}',
+    ],
+)
+def test_load_models_rejects_bad_files(tmp_path, monkeypatch, content):
+    path = tmp_path / "models.json"
+    if content is not None:
+        path.write_text(content)
+    monkeypatch.setenv("OUTSIDE_AGENT_MODELS", str(path))
+    with pytest.raises(oa.ModelsError):
+        oa.load_models()
+
+
+def test_model_for_returns_none_for_unknown_agent_or_missing_tier(tmp_path, monkeypatch):
+    path = tmp_path / "models.json"
+    path.write_text('{"agy": {"better": "m1"}}')
+    monkeypatch.setenv("OUTSIDE_AGENT_MODELS", str(path))
+    assert oa.model_for("agy", "review") == "m1"
+    assert oa.model_for("agy", "delegate") is None
+    assert oa.model_for("claude", "review") is None

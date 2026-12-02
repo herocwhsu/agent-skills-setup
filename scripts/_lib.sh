@@ -615,6 +615,7 @@ lib/lib.sh lib.sh
 scripts/credentials/_store.sh _store.sh
 scripts/outside-agent.sh outside-agent.sh
 scripts/outside_agent.py outside_agent.py
+scripts/agent-models.json agent-models.json
 templates/hooks/global/global-hook.sh hooks/global-hook.sh
 templates/hooks/common/agent-hook.sh hooks/agent-hook.sh
 templates/hooks/common/sh-check.sh hooks/sh-check.sh
