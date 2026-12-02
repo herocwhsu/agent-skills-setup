@@ -990,6 +990,41 @@ def cmd_init(a: argparse.Namespace) -> int:
     return 0
 
 
+_KIRO_MODEL_LINE = re.compile(r"^(?:\* | {2})?([A-Za-z0-9][\w.:-]*)\s+\d+(?:\.\d+)?x credits")
+
+
+def parse_kiro_models(text: str) -> set[str]:
+    return {m.group(1) for m in map(_KIRO_MODEL_LINE.match, text.splitlines()) if m}
+
+
+def kiro_table_problems(table: dict[str, dict[str, str]], listed: set[str]) -> list[str]:
+    return [
+        f"{agent}.{tier} = {model} is not listed by kiro-cli"
+        for agent in ("claude-kiro", "codex-kiro")
+        for tier, model in table.get(agent, {}).items()
+        if model not in listed
+    ]
+
+
+def _kiro_models_status(table: dict[str, dict[str, str]]) -> list[str]:
+    if not shutil.which("kiro-cli"):
+        return ["models: SKIP (kiro-cli not on PATH)"]
+    try:
+        r = subprocess.run(
+            ["kiro-cli", "chat", "--list-models"],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ["models: SKIP (kiro-cli list failed)"]
+    listed = parse_kiro_models(r.stdout) if r.returncode == 0 else set()
+    if not listed:
+        return ["models: SKIP (kiro-cli list failed)"]
+    return [f"models: {p}" for p in kiro_table_problems(table, listed)] or ["models: ok"]
+
+
 def cmd_status(a: argparse.Namespace) -> int:
     now = _now()
     try:
@@ -1005,6 +1040,11 @@ def cmd_status(a: argparse.Namespace) -> int:
         u = _active(v, now)
         if u:
             print(f"{n}: auth failure, demoted until {u:%Y-%m-%d %H:%M}")
+    try:
+        lines = _kiro_models_status(load_models())
+    except ModelsError as e:
+        lines = [f"models: {str(e).splitlines()[0]}"]
+    print("\n".join(lines))
     return 0
 
 

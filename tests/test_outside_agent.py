@@ -1739,3 +1739,105 @@ def test_model_for_returns_none_for_unknown_agent_or_missing_tier(tmp_path, monk
     assert oa.model_for("agy", "review") == "m1"
     assert oa.model_for("agy", "delegate") is None
     assert oa.model_for("claude", "review") is None
+
+
+KIRO_LISTING = """Available models (* = default):
+
+  auto                 1.00x credits      Models chosen by task for optimal usage and consistent quality
+* claude-sonnet-5.5    1.30x credits      Claude Sonnet 5.5 model with 1M context window
+  gpt-5.6-terra        2.20x credits      OpenAI GPT 5.6 Terra with 1M context window
+  gpt-5.6-luna         0.60x credits      OpenAI GPT 5.6 Luna with 1M context window
+  claude-opus-5.5      2.00x credits      Claude Opus 5.5 model with 1M context window
+"""
+
+
+def test_parse_kiro_models():
+    assert oa.parse_kiro_models(KIRO_LISTING) == {
+        "auto",
+        "claude-sonnet-5.5",
+        "gpt-5.6-terra",
+        "gpt-5.6-luna",
+        "claude-opus-5.5",
+    }
+
+
+def test_parse_kiro_models_ignores_a_description_that_looks_like_a_row():
+    text = "  auto   1.00x credits   see also  fake-id  9.00x credits\nnot a model line\n"
+    assert oa.parse_kiro_models(text) == {"auto"}
+
+
+def test_kiro_table_problems_flags_an_unlisted_model():
+    table = {
+        "claude-kiro": {"better": "claude-opus-5.5", "normal": "claude-sonnet-5.5"},
+        "codex-kiro": {"better": "gpt-9", "normal": "gpt-5.6-luna"},
+        "agy": {"better": "not-a-kiro-model", "normal": "also-not"},
+    }
+    listed = {"claude-opus-5.5", "claude-sonnet-5.5", "gpt-5.6-luna"}
+    problems = oa.kiro_table_problems(table, listed)
+    assert len(problems) == 1
+    assert "codex-kiro" in problems[0] and "gpt-9" in problems[0]
+
+
+def _status_models(stubenv, monkeypatch, kiro_body, table):
+    bin_, home = stubenv
+    path = home / "models.json"
+    path.write_text(json.dumps(table))
+    monkeypatch.setenv("OUTSIDE_AGENT_MODELS", str(path))
+    if kiro_body is not None:
+        _stub(bin_, "kiro-cli", kiro_body)
+    return cli("status")
+
+
+KIRO_TABLE = {
+    "claude-kiro": {"better": "claude-opus-5.5", "normal": "claude-sonnet-5.5"},
+    "codex-kiro": {"better": "gpt-5.6-terra", "normal": "gpt-5.6-luna"},
+    "agy": {"better": "anything", "normal": "anything"},
+}
+
+
+def test_status_reports_ok(stubenv, monkeypatch):
+    body = "cat <<'EOF'\n" + KIRO_LISTING + "EOF"
+    r = _status_models(stubenv, monkeypatch, body, KIRO_TABLE)
+    assert r.returncode == 0
+    lines = r.stdout.splitlines()
+    assert lines[0].startswith("conf: ")
+    assert lines[-1] == "models: ok"
+
+
+def test_status_flags_unlisted_model(stubenv, monkeypatch):
+    table = {**KIRO_TABLE, "codex-kiro": {"better": "gpt-9", "normal": "gpt-5.6-luna"}}
+    body = "cat <<'EOF'\n" + KIRO_LISTING + "EOF"
+    r = _status_models(stubenv, monkeypatch, body, table)
+    assert "models: ok" not in r.stdout
+    problem = [ln for ln in r.stdout.splitlines() if ln.startswith("models:")]
+    assert len(problem) == 1 and "codex-kiro" in problem[0] and "gpt-9" in problem[0]
+
+
+def test_status_skips_without_kiro_cli(stubenv, monkeypatch):
+    r = _status_models(stubenv, monkeypatch, None, KIRO_TABLE)
+    assert "models: SKIP (kiro-cli not on PATH)" in r.stdout.splitlines()
+
+
+def test_status_skips_when_kiro_cli_fails(stubenv, monkeypatch):
+    r = _status_models(stubenv, monkeypatch, "echo boom >&2; exit 1", KIRO_TABLE)
+    assert "models: SKIP (kiro-cli list failed)" in r.stdout.splitlines()
+    assert "models: ok" not in r.stdout
+
+
+def test_status_skips_when_kiro_cli_prints_an_unknown_layout(stubenv, monkeypatch):
+    r = _status_models(
+        stubenv, monkeypatch, "echo 'model list v2: auto, claude-opus-5.5'", KIRO_TABLE
+    )
+    assert "models: SKIP (kiro-cli list failed)" in r.stdout.splitlines()
+    assert "models: ok" not in r.stdout
+
+
+def test_status_reports_a_bad_table_without_a_traceback(stubenv, monkeypatch):
+    bin_, home = stubenv
+    (home / "models.json").write_text("{not json")
+    monkeypatch.setenv("OUTSIDE_AGENT_MODELS", str(home / "models.json"))
+    r = cli("status")
+    assert r.returncode == 0 and "Traceback" not in r.stderr
+    lines = r.stdout.splitlines()
+    assert lines[0].startswith("conf: ")
+    assert lines[-1].startswith("models: ") and "\n" not in lines[-1]
