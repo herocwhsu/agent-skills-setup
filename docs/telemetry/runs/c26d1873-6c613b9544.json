@@ -1,0 +1,1340 @@
+{
+  "run_id": "c26d1873-6c613b9544",
+  "schema_version": 1,
+  "session_id": "c26d1873",
+  "window": {
+    "start": null,
+    "end": "2026-12-02T17:12:39+08:00"
+  },
+  "wall_time_ms": {
+    "value": 21549889,
+    "source": "first to last parent timestamp",
+    "status": "measured",
+    "note": "includes idle time between prompts"
+  },
+  "active_turn_time_ms": {
+    "value": 5146185,
+    "source": "system turn_duration records",
+    "status": "measured",
+    "note": "time inside turns, excluding idle gaps"
+  },
+  "agent_time_ms": {
+    "value": 2380851,
+    "source": "sum of subagent transcript spans",
+    "status": "measured",
+    "note": "can exceed wall time because subagents run in parallel; not a duration of the run"
+  },
+  "parent": {
+    "tokens": {
+      "input_tokens_sum": {
+        "value": 14943446,
+        "source": "session usage rows",
+        "status": "measured",
+        "note": "sums the context re-sent on every turn, so it is not unique content and not billed usage"
+      },
+      "output_tokens_sum": {
+        "value": 12083,
+        "source": "session usage rows",
+        "status": "measured"
+      },
+      "cache_read_sum": {
+        "value": 0,
+        "source": "session usage rows",
+        "status": "measured",
+        "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+      },
+      "cache_creation_sum": {
+        "value": 0,
+        "source": "session usage rows",
+        "status": "measured",
+        "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+      },
+      "last_context_tokens": {
+        "value": 170112,
+        "source": "session usage rows",
+        "status": "measured",
+        "note": "input tokens of the final turn: context size, not usage"
+      },
+      "max_context_tokens": {
+        "value": 170112,
+        "source": "session usage rows",
+        "status": "measured",
+        "note": "largest per-turn input: context size, not usage"
+      },
+      "reported_context_total": {
+        "value": 182195,
+        "source": "session usage rows",
+        "status": "measured",
+        "note": "final-turn input + summed output; the figure the harness reports for subagents, not billed usage"
+      }
+    },
+    "usage_rows": 220,
+    "distinct_message_ids": 136,
+    "rows_without_message_id": 0,
+    "synthetic_rows_ignored": 0,
+    "partial_message_ids": [],
+    "conflicts": [],
+    "models": [
+      "claude-sonnet-5.5"
+    ],
+    "malformed_lines": 0,
+    "rows_without_timestamp_excluded": 0
+  },
+  "subagents": [
+    {
+      "agent_id": "a05342abbeae6aff8",
+      "parent_session_id": "c26d1873",
+      "tool_use_id": "toolu_bdrk_0137o3iTgen3jCUQY4devWU7",
+      "agent_type": "general-purpose",
+      "description": "Review Task 4 (spec + quality)",
+      "model": {
+        "value": [
+          "claude-sonnet-5.5"
+        ],
+        "source": "assistant message",
+        "status": "measured"
+      },
+      "duration_ms": {
+        "value": 37803,
+        "source": "first to last record timestamp",
+        "status": "measured"
+      },
+      "outcome": {
+        "value": null,
+        "source": "no structured outcome record; notification text is not parsed",
+        "status": "missing"
+      },
+      "tokens": {
+        "input_tokens_sum": {
+          "value": 79196,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "sums the context re-sent on every turn, so it is not unique content and not billed usage"
+        },
+        "output_tokens_sum": {
+          "value": 1082,
+          "source": "subagent usage rows",
+          "status": "measured"
+        },
+        "cache_read_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "cache_creation_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "last_context_tokens": {
+          "value": 28617,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "input tokens of the final turn: context size, not usage"
+        },
+        "max_context_tokens": {
+          "value": 28617,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "largest per-turn input: context size, not usage"
+        },
+        "reported_context_total": {
+          "value": 29699,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "final-turn input + summed output; the figure the harness reports for subagents, not billed usage"
+        }
+      },
+      "usage_rows": 5,
+      "distinct_message_ids": 3,
+      "conflicts": [],
+      "partial_message_ids": [],
+      "malformed_lines": 0,
+      "spawned_by_parent_call": true
+    },
+    {
+      "agent_id": "a0f0115a6d200a69f",
+      "parent_session_id": "c26d1873",
+      "tool_use_id": "toolu_bdrk_0138TAGiQUiNLLSVcjDFypwi",
+      "agent_type": "general-purpose",
+      "description": "Implement Task 6 docs part",
+      "model": {
+        "value": [
+          "claude-sonnet-5.5"
+        ],
+        "source": "assistant message",
+        "status": "measured"
+      },
+      "duration_ms": {
+        "value": 88749,
+        "source": "first to last record timestamp",
+        "status": "measured"
+      },
+      "outcome": {
+        "value": null,
+        "source": "no structured outcome record; notification text is not parsed",
+        "status": "missing"
+      },
+      "tokens": {
+        "input_tokens_sum": {
+          "value": 247518,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "sums the context re-sent on every turn, so it is not unique content and not billed usage"
+        },
+        "output_tokens_sum": {
+          "value": 310,
+          "source": "subagent usage rows",
+          "status": "measured"
+        },
+        "cache_read_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "cache_creation_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "last_context_tokens": {
+          "value": 30562,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "input tokens of the final turn: context size, not usage"
+        },
+        "max_context_tokens": {
+          "value": 30562,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "largest per-turn input: context size, not usage"
+        },
+        "reported_context_total": {
+          "value": 30872,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "final-turn input + summed output; the figure the harness reports for subagents, not billed usage"
+        }
+      },
+      "usage_rows": 11,
+      "distinct_message_ids": 9,
+      "conflicts": [],
+      "partial_message_ids": [],
+      "malformed_lines": 0,
+      "spawned_by_parent_call": true
+    },
+    {
+      "agent_id": "a3abe1e0dc4c74051",
+      "parent_session_id": "c26d1873",
+      "tool_use_id": "toolu_bdrk_012vXcFukwHM8nS84pixpddt",
+      "agent_type": "general-purpose",
+      "description": "Fix stale agy model line in rules",
+      "model": {
+        "value": [
+          "claude-sonnet-5.5"
+        ],
+        "source": "assistant message",
+        "status": "measured"
+      },
+      "duration_ms": {
+        "value": 191978,
+        "source": "first to last record timestamp",
+        "status": "measured"
+      },
+      "outcome": {
+        "value": null,
+        "source": "no structured outcome record; notification text is not parsed",
+        "status": "missing"
+      },
+      "tokens": {
+        "input_tokens_sum": {
+          "value": 191608,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "sums the context re-sent on every turn, so it is not unique content and not billed usage"
+        },
+        "output_tokens_sum": {
+          "value": 196,
+          "source": "subagent usage rows",
+          "status": "measured"
+        },
+        "cache_read_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "cache_creation_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "last_context_tokens": {
+          "value": 24754,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "input tokens of the final turn: context size, not usage"
+        },
+        "max_context_tokens": {
+          "value": 24754,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "largest per-turn input: context size, not usage"
+        },
+        "reported_context_total": {
+          "value": 24950,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "final-turn input + summed output; the figure the harness reports for subagents, not billed usage"
+        }
+      },
+      "usage_rows": 8,
+      "distinct_message_ids": 8,
+      "conflicts": [],
+      "partial_message_ids": [],
+      "malformed_lines": 0,
+      "spawned_by_parent_call": true
+    },
+    {
+      "agent_id": "a44446aa3e4f0ab5e",
+      "parent_session_id": "c26d1873",
+      "tool_use_id": "toolu_bdrk_011gQgXkW2EsW88dTSHaAWdA",
+      "agent_type": "general-purpose",
+      "description": "Branch review: correctness",
+      "model": {
+        "value": [
+          "claude-opus-5.5"
+        ],
+        "source": "assistant message",
+        "status": "measured"
+      },
+      "duration_ms": {
+        "value": 252863,
+        "source": "first to last record timestamp",
+        "status": "measured"
+      },
+      "outcome": {
+        "value": null,
+        "source": "no structured outcome record; notification text is not parsed",
+        "status": "missing"
+      },
+      "tokens": {
+        "input_tokens_sum": {
+          "value": 436738,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "sums the context re-sent on every turn, so it is not unique content and not billed usage"
+        },
+        "output_tokens_sum": {
+          "value": 1314,
+          "source": "subagent usage rows",
+          "status": "measured"
+        },
+        "cache_read_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "cache_creation_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "last_context_tokens": {
+          "value": 45420,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "input tokens of the final turn: context size, not usage"
+        },
+        "max_context_tokens": {
+          "value": 45420,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "largest per-turn input: context size, not usage"
+        },
+        "reported_context_total": {
+          "value": 46734,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "final-turn input + summed output; the figure the harness reports for subagents, not billed usage"
+        }
+      },
+      "usage_rows": 13,
+      "distinct_message_ids": 12,
+      "conflicts": [],
+      "partial_message_ids": [],
+      "malformed_lines": 0,
+      "spawned_by_parent_call": true
+    },
+    {
+      "agent_id": "a732ec54347cd817a",
+      "parent_session_id": "c26d1873",
+      "tool_use_id": "toolu_bdrk_01GJ5ikwscZETgaNttX9LS5x",
+      "agent_type": "general-purpose",
+      "description": "Review Task 1 (spec + quality)",
+      "model": {
+        "value": [
+          "claude-sonnet-5.5"
+        ],
+        "source": "assistant message",
+        "status": "measured"
+      },
+      "duration_ms": {
+        "value": 50565,
+        "source": "first to last record timestamp",
+        "status": "measured"
+      },
+      "outcome": {
+        "value": null,
+        "source": "no structured outcome record; notification text is not parsed",
+        "status": "missing"
+      },
+      "tokens": {
+        "input_tokens_sum": {
+          "value": 107186,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "sums the context re-sent on every turn, so it is not unique content and not billed usage"
+        },
+        "output_tokens_sum": {
+          "value": 975,
+          "source": "subagent usage rows",
+          "status": "measured"
+        },
+        "cache_read_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "cache_creation_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "last_context_tokens": {
+          "value": 28562,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "input tokens of the final turn: context size, not usage"
+        },
+        "max_context_tokens": {
+          "value": 28562,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "largest per-turn input: context size, not usage"
+        },
+        "reported_context_total": {
+          "value": 29537,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "final-turn input + summed output; the figure the harness reports for subagents, not billed usage"
+        }
+      },
+      "usage_rows": 6,
+      "distinct_message_ids": 4,
+      "conflicts": [],
+      "partial_message_ids": [],
+      "malformed_lines": 0,
+      "spawned_by_parent_call": true
+    },
+    {
+      "agent_id": "a81ae1b09afabb6e7",
+      "parent_session_id": "c26d1873",
+      "tool_use_id": "toolu_bdrk_01TE4D7PgztVAq86uz7X3C9n",
+      "agent_type": "general-purpose",
+      "description": "Implement Task 1: model table",
+      "model": {
+        "value": [
+          "claude-sonnet-5.5"
+        ],
+        "source": "assistant message",
+        "status": "measured"
+      },
+      "duration_ms": {
+        "value": 232141,
+        "source": "first to last record timestamp",
+        "status": "measured"
+      },
+      "outcome": {
+        "value": null,
+        "source": "no structured outcome record; notification text is not parsed",
+        "status": "missing"
+      },
+      "tokens": {
+        "input_tokens_sum": {
+          "value": 244572,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "sums the context re-sent on every turn, so it is not unique content and not billed usage"
+        },
+        "output_tokens_sum": {
+          "value": 227,
+          "source": "subagent usage rows",
+          "status": "measured"
+        },
+        "cache_read_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "cache_creation_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "last_context_tokens": {
+          "value": 30104,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "input tokens of the final turn: context size, not usage"
+        },
+        "max_context_tokens": {
+          "value": 30104,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "largest per-turn input: context size, not usage"
+        },
+        "reported_context_total": {
+          "value": 30331,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "final-turn input + summed output; the figure the harness reports for subagents, not billed usage"
+        }
+      },
+      "usage_rows": 10,
+      "distinct_message_ids": 9,
+      "conflicts": [],
+      "partial_message_ids": [],
+      "malformed_lines": 0,
+      "spawned_by_parent_call": true
+    },
+    {
+      "agent_id": "a88879b7acf575fd5",
+      "parent_session_id": "c26d1873",
+      "tool_use_id": "toolu_bdrk_01LXyV5Z4Q8WZoCETKmcYf45",
+      "agent_type": "general-purpose",
+      "description": "Branch review: security, permissions",
+      "model": {
+        "value": [
+          "claude-opus-5.5"
+        ],
+        "source": "assistant message",
+        "status": "measured"
+      },
+      "duration_ms": {
+        "value": 133998,
+        "source": "first to last record timestamp",
+        "status": "measured"
+      },
+      "outcome": {
+        "value": null,
+        "source": "no structured outcome record; notification text is not parsed",
+        "status": "missing"
+      },
+      "tokens": {
+        "input_tokens_sum": {
+          "value": 237641,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "sums the context re-sent on every turn, so it is not unique content and not billed usage"
+        },
+        "output_tokens_sum": {
+          "value": 1499,
+          "source": "subagent usage rows",
+          "status": "measured"
+        },
+        "cache_read_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "cache_creation_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "last_context_tokens": {
+          "value": 34869,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "input tokens of the final turn: context size, not usage"
+        },
+        "max_context_tokens": {
+          "value": 34869,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "largest per-turn input: context size, not usage"
+        },
+        "reported_context_total": {
+          "value": 36368,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "final-turn input + summed output; the figure the harness reports for subagents, not billed usage"
+        }
+      },
+      "usage_rows": 9,
+      "distinct_message_ids": 8,
+      "conflicts": [],
+      "partial_message_ids": [],
+      "malformed_lines": 0,
+      "spawned_by_parent_call": true
+    },
+    {
+      "agent_id": "a8e2f05d237cb88fb",
+      "parent_session_id": "c26d1873",
+      "tool_use_id": "toolu_bdrk_01XcEpRvX4F3PUjLUwCw9QAW",
+      "agent_type": "general-purpose",
+      "description": "Implement Task 2: use table in argv",
+      "model": {
+        "value": [
+          "claude-sonnet-5.5"
+        ],
+        "source": "assistant message",
+        "status": "measured"
+      },
+      "duration_ms": {
+        "value": 450775,
+        "source": "first to last record timestamp",
+        "status": "measured"
+      },
+      "outcome": {
+        "value": null,
+        "source": "no structured outcome record; notification text is not parsed",
+        "status": "missing"
+      },
+      "tokens": {
+        "input_tokens_sum": {
+          "value": 796550,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "sums the context re-sent on every turn, so it is not unique content and not billed usage"
+        },
+        "output_tokens_sum": {
+          "value": 710,
+          "source": "subagent usage rows",
+          "status": "measured"
+        },
+        "cache_read_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "cache_creation_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "last_context_tokens": {
+          "value": 51172,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "input tokens of the final turn: context size, not usage"
+        },
+        "max_context_tokens": {
+          "value": 51172,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "largest per-turn input: context size, not usage"
+        },
+        "reported_context_total": {
+          "value": 51882,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "final-turn input + summed output; the figure the harness reports for subagents, not billed usage"
+        }
+      },
+      "usage_rows": 36,
+      "distinct_message_ids": 19,
+      "conflicts": [],
+      "partial_message_ids": [],
+      "malformed_lines": 0,
+      "spawned_by_parent_call": true
+    },
+    {
+      "agent_id": "a936ef325782b5475",
+      "parent_session_id": "c26d1873",
+      "tool_use_id": "toolu_bdrk_01MwcwPWnfBKpgiVkCJqGcTy",
+      "agent_type": "general-purpose",
+      "description": "Implement Task 4: alias matches table",
+      "model": {
+        "value": [
+          "claude-sonnet-5.5"
+        ],
+        "source": "assistant message",
+        "status": "measured"
+      },
+      "duration_ms": {
+        "value": 163713,
+        "source": "first to last record timestamp",
+        "status": "measured"
+      },
+      "outcome": {
+        "value": null,
+        "source": "no structured outcome record; notification text is not parsed",
+        "status": "missing"
+      },
+      "tokens": {
+        "input_tokens_sum": {
+          "value": 241961,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "sums the context re-sent on every turn, so it is not unique content and not billed usage"
+        },
+        "output_tokens_sum": {
+          "value": 585,
+          "source": "subagent usage rows",
+          "status": "measured"
+        },
+        "cache_read_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "cache_creation_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "last_context_tokens": {
+          "value": 33394,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "input tokens of the final turn: context size, not usage"
+        },
+        "max_context_tokens": {
+          "value": 33394,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "largest per-turn input: context size, not usage"
+        },
+        "reported_context_total": {
+          "value": 33979,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "final-turn input + summed output; the figure the harness reports for subagents, not billed usage"
+        }
+      },
+      "usage_rows": 13,
+      "distinct_message_ids": 8,
+      "conflicts": [],
+      "partial_message_ids": [],
+      "malformed_lines": 0,
+      "spawned_by_parent_call": true
+    },
+    {
+      "agent_id": "a9bcc069b5ac653df",
+      "parent_session_id": "c26d1873",
+      "tool_use_id": "toolu_bdrk_01NrcjeYMrPKT8n2vBGLaiNX",
+      "agent_type": "general-purpose",
+      "description": "Implement Task 3: status kiro check",
+      "model": {
+        "value": [
+          "claude-sonnet-5.5"
+        ],
+        "source": "assistant message",
+        "status": "measured"
+      },
+      "duration_ms": {
+        "value": 200917,
+        "source": "first to last record timestamp",
+        "status": "measured"
+      },
+      "outcome": {
+        "value": null,
+        "source": "no structured outcome record; notification text is not parsed",
+        "status": "missing"
+      },
+      "tokens": {
+        "input_tokens_sum": {
+          "value": 269205,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "sums the context re-sent on every turn, so it is not unique content and not billed usage"
+        },
+        "output_tokens_sum": {
+          "value": 238,
+          "source": "subagent usage rows",
+          "status": "measured"
+        },
+        "cache_read_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "cache_creation_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "last_context_tokens": {
+          "value": 33885,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "input tokens of the final turn: context size, not usage"
+        },
+        "max_context_tokens": {
+          "value": 33885,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "largest per-turn input: context size, not usage"
+        },
+        "reported_context_total": {
+          "value": 34123,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "final-turn input + summed output; the figure the harness reports for subagents, not billed usage"
+        }
+      },
+      "usage_rows": 14,
+      "distinct_message_ids": 9,
+      "conflicts": [],
+      "partial_message_ids": [],
+      "malformed_lines": 0,
+      "spawned_by_parent_call": true
+    },
+    {
+      "agent_id": "ac7ffa38fd1ef155e",
+      "parent_session_id": "c26d1873",
+      "tool_use_id": "toolu_bdrk_017Zv7VZWYR8k9qoox5tdYwE",
+      "agent_type": "general-purpose",
+      "description": "Implement Task 5: agy row probe",
+      "model": {
+        "value": [
+          "claude-sonnet-5.5"
+        ],
+        "source": "assistant message",
+        "status": "measured"
+      },
+      "duration_ms": {
+        "value": 332809,
+        "source": "first to last record timestamp",
+        "status": "measured"
+      },
+      "outcome": {
+        "value": null,
+        "source": "no structured outcome record; notification text is not parsed",
+        "status": "missing"
+      },
+      "tokens": {
+        "input_tokens_sum": {
+          "value": 257043,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "sums the context re-sent on every turn, so it is not unique content and not billed usage"
+        },
+        "output_tokens_sum": {
+          "value": 577,
+          "source": "subagent usage rows",
+          "status": "measured"
+        },
+        "cache_read_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "cache_creation_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "last_context_tokens": {
+          "value": 27836,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "input tokens of the final turn: context size, not usage"
+        },
+        "max_context_tokens": {
+          "value": 27836,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "largest per-turn input: context size, not usage"
+        },
+        "reported_context_total": {
+          "value": 28413,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "final-turn input + summed output; the figure the harness reports for subagents, not billed usage"
+        }
+      },
+      "usage_rows": 20,
+      "distinct_message_ids": 10,
+      "conflicts": [],
+      "partial_message_ids": [],
+      "malformed_lines": 0,
+      "spawned_by_parent_call": true
+    },
+    {
+      "agent_id": "ad5e703afe0c21ed1",
+      "parent_session_id": "c26d1873",
+      "tool_use_id": "toolu_bdrk_01VrZRgRoRBfd9wHAUfkUY4L",
+      "agent_type": "general-purpose",
+      "description": "Builder check on design doc",
+      "model": {
+        "value": [
+          "claude-sonnet-5.5"
+        ],
+        "source": "assistant message",
+        "status": "measured"
+      },
+      "duration_ms": {
+        "value": 49895,
+        "source": "first to last record timestamp",
+        "status": "measured"
+      },
+      "outcome": {
+        "value": null,
+        "source": "no structured outcome record; notification text is not parsed",
+        "status": "missing"
+      },
+      "tokens": {
+        "input_tokens_sum": {
+          "value": 47253,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "sums the context re-sent on every turn, so it is not unique content and not billed usage"
+        },
+        "output_tokens_sum": {
+          "value": 995,
+          "source": "subagent usage rows",
+          "status": "measured"
+        },
+        "cache_read_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "cache_creation_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "last_context_tokens": {
+          "value": 25022,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "input tokens of the final turn: context size, not usage"
+        },
+        "max_context_tokens": {
+          "value": 25022,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "largest per-turn input: context size, not usage"
+        },
+        "reported_context_total": {
+          "value": 26017,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "final-turn input + summed output; the figure the harness reports for subagents, not billed usage"
+        }
+      },
+      "usage_rows": 2,
+      "distinct_message_ids": 2,
+      "conflicts": [],
+      "partial_message_ids": [],
+      "malformed_lines": 0,
+      "spawned_by_parent_call": true
+    },
+    {
+      "agent_id": "ad6d9fee295857989",
+      "parent_session_id": "c26d1873",
+      "tool_use_id": "toolu_bdrk_01REPoKqpw3ARuJagRspC2eB",
+      "agent_type": "general-purpose",
+      "description": "Review Task 3 (spec + quality)",
+      "model": {
+        "value": [
+          "claude-sonnet-5.5"
+        ],
+        "source": "assistant message",
+        "status": "measured"
+      },
+      "duration_ms": {
+        "value": 91187,
+        "source": "first to last record timestamp",
+        "status": "measured"
+      },
+      "outcome": {
+        "value": null,
+        "source": "no structured outcome record; notification text is not parsed",
+        "status": "missing"
+      },
+      "tokens": {
+        "input_tokens_sum": {
+          "value": 172860,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "sums the context re-sent on every turn, so it is not unique content and not billed usage"
+        },
+        "output_tokens_sum": {
+          "value": 1227,
+          "source": "subagent usage rows",
+          "status": "measured"
+        },
+        "cache_read_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "cache_creation_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "last_context_tokens": {
+          "value": 31034,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "input tokens of the final turn: context size, not usage"
+        },
+        "max_context_tokens": {
+          "value": 31034,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "largest per-turn input: context size, not usage"
+        },
+        "reported_context_total": {
+          "value": 32261,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "final-turn input + summed output; the figure the harness reports for subagents, not billed usage"
+        }
+      },
+      "usage_rows": 8,
+      "distinct_message_ids": 6,
+      "conflicts": [],
+      "partial_message_ids": [],
+      "malformed_lines": 0,
+      "spawned_by_parent_call": true
+    },
+    {
+      "agent_id": "aeca3925d5c166d3f",
+      "parent_session_id": "c26d1873",
+      "tool_use_id": "toolu_bdrk_01DiR52LmsTKpTBE5TcCGrkB",
+      "agent_type": "general-purpose",
+      "description": "Review Task 2 (spec + quality)",
+      "model": {
+        "value": [
+          "claude-sonnet-5.5"
+        ],
+        "source": "assistant message",
+        "status": "measured"
+      },
+      "duration_ms": {
+        "value": 103458,
+        "source": "first to last record timestamp",
+        "status": "measured"
+      },
+      "outcome": {
+        "value": null,
+        "source": "no structured outcome record; notification text is not parsed",
+        "status": "missing"
+      },
+      "tokens": {
+        "input_tokens_sum": {
+          "value": 238365,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "sums the context re-sent on every turn, so it is not unique content and not billed usage"
+        },
+        "output_tokens_sum": {
+          "value": 1722,
+          "source": "subagent usage rows",
+          "status": "measured"
+        },
+        "cache_read_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "cache_creation_sum": {
+          "value": 0,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "every row reports 0; cannot tell no caching from a gateway that does not report it"
+        },
+        "last_context_tokens": {
+          "value": 38773,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "input tokens of the final turn: context size, not usage"
+        },
+        "max_context_tokens": {
+          "value": 38773,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "largest per-turn input: context size, not usage"
+        },
+        "reported_context_total": {
+          "value": 40495,
+          "source": "subagent usage rows",
+          "status": "measured",
+          "note": "final-turn input + summed output; the figure the harness reports for subagents, not billed usage"
+        }
+      },
+      "usage_rows": 10,
+      "distinct_message_ids": 7,
+      "conflicts": [],
+      "partial_message_ids": [],
+      "malformed_lines": 0,
+      "spawned_by_parent_call": true
+    }
+  ],
+  "subagent_count": {
+    "value": 14,
+    "source": "subagents/agent-*.jsonl",
+    "status": "measured"
+  },
+  "spawn_calls": {
+    "value": 14,
+    "source": "Agent tool_use blocks in the parent",
+    "status": "measured"
+  },
+  "unmatched_spawns": [],
+  "subagents_without_spawn": [],
+  "events": {
+    "context_compactions": {
+      "value": 0,
+      "source": "system compact_boundary records",
+      "status": "measured"
+    },
+    "api_errors": {
+      "value": 0,
+      "source": "records with isApiErrorMessage",
+      "status": "measured"
+    },
+    "tool_errors": {
+      "value": 2,
+      "source": "tool_result blocks with is_error",
+      "status": "measured"
+    },
+    "permission_denials": {
+      "value": {},
+      "source": "toolDenialKind on tool results",
+      "status": "measured"
+    },
+    "retries": {
+      "value": null,
+      "source": "no structured retry record in session files",
+      "status": "missing"
+    },
+    "timeouts": {
+      "value": null,
+      "source": "no structured timeout record in session files",
+      "status": "missing"
+    }
+  },
+  "process_adherence": {
+    "stop_hook_runs": {
+      "value": 35,
+      "source": "system stop_hook_summary records",
+      "status": "measured"
+    },
+    "stop_hook_feedback": {
+      "value": 6,
+      "source": "system stop_hook_summary records",
+      "status": "measured",
+      "note": "hookErrors entries: a guard returned text to the agent. preventedContinuation was false in every record seen, so the session did not stop; whether the agent acted on the text is not recorded"
+    },
+    "feedback_by_guard": {
+      "value": {
+        "commit-evidence": 6
+      },
+      "source": "system stop_hook_summary records",
+      "status": "measured"
+    },
+    "review_attempts_by_family": {
+      "value": {
+        "openai": 22,
+        "gemini": 7,
+        "claude": 54
+      },
+      "source": "outside-agent-runs.jsonl attempt rows with purpose=review",
+      "status": "measured"
+    },
+    "review_successes_by_family": {
+      "value": {
+        "openai": 12,
+        "claude": 40
+      },
+      "source": "outside-agent-runs.jsonl attempt rows with purpose=review",
+      "status": "measured"
+    },
+    "subagents_by_type": {
+      "value": {
+        "general-purpose": 14
+      },
+      "source": "subagents/*.meta.json agentType",
+      "status": "measured"
+    },
+    "failing_test_before_change": {
+      "value": null,
+      "source": "no structured record; commit order shows only that a test file changed with the code",
+      "status": "missing",
+      "note": "not derivable from session files"
+    },
+    "pushed_without_instruction": {
+      "value": null,
+      "source": "no structured record in session files",
+      "status": "missing",
+      "note": "check git reflog or the remote; not derivable from the transcript"
+    },
+    "user_corrections": {
+      "value": null,
+      "source": "keyword matching cannot tell a correction from a question (about one in five messages matched in one session)",
+      "status": "missing",
+      "note": "no reliable automatic source"
+    }
+  },
+  "outside_agent": {
+    "attempts_logged": {
+      "value": 108,
+      "source": "outside-agent-runs.jsonl attempt rows",
+      "status": "measured"
+    },
+    "results": {
+      "ok": 64,
+      "timeout": 33,
+      "error": 5,
+      "interrupted": 3,
+      "empty": 1,
+      "skipped": 2
+    },
+    "legacy_success_only_rows": {
+      "value": 68,
+      "source": "outside-agent-runs.jsonl rows without attempt=true",
+      "status": "measured",
+      "note": "written before attempt logging existed: failures were not logged, so attempts are undercounted for this period"
+    }
+  },
+  "gates": {
+    "value": {
+      "status": "PASS",
+      "total_duration_ms": 148779,
+      "gates": [
+        {
+          "name": "registry",
+          "status": "OK",
+          "duration_ms": 28
+        },
+        {
+          "name": "types",
+          "status": "OK",
+          "duration_ms": 1008
+        },
+        {
+          "name": "tests",
+          "status": "OK",
+          "duration_ms": 120727
+        },
+        {
+          "name": "skill paths",
+          "status": "OK",
+          "duration_ms": 1557
+        },
+        {
+          "name": "bash compat",
+          "status": "OK",
+          "duration_ms": 2769
+        },
+        {
+          "name": "cred backends",
+          "status": "OK",
+          "duration_ms": 194
+        },
+        {
+          "name": "hook wiring",
+          "status": "OK",
+          "duration_ms": 186
+        },
+        {
+          "name": "state layer",
+          "status": "OK",
+          "duration_ms": 431
+        },
+        {
+          "name": "clean state",
+          "status": "OK",
+          "duration_ms": 326
+        },
+        {
+          "name": "runtime drift",
+          "status": "OK",
+          "duration_ms": 289
+        },
+        {
+          "name": "secret scan",
+          "status": "OK",
+          "duration_ms": 20808
+        }
+      ],
+      "failed": []
+    },
+    "source": "harness-verify --report",
+    "status": "measured"
+  },
+  "gate_runs": {
+    "value": {
+      "count": 105,
+      "passed": 77,
+      "failed": 28,
+      "failed_gates": {
+        "tests": 22,
+        "secret scan": 2,
+        "types": 2,
+        "runtime drift": 6
+      },
+      "failed_tests": {
+        "test_outside_agent.py": 10,
+        "test_run_tests_parallel.sh": 7,
+        "test_tree_fetch.sh": 1,
+        "test_xhtml_to_md.sh": 1,
+        "test_handover_guard.sh": 1,
+        "test_gate_experiment.py": 11,
+        "test_harness_verify.sh": 1
+      }
+    },
+    "source": "harness-verify-runs.jsonl, one line per run",
+    "status": "measured"
+  },
+  "cost_usd": {
+    "value": null,
+    "source": "none",
+    "status": "missing",
+    "note": "no authoritative cost source; custom ANTHROPIC_BASE_URL makes public pricing a guess, so it is not estimated"
+  },
+  "human_corrections": {
+    "value": null,
+    "source": "no reliable automatic source",
+    "status": "missing"
+  },
+  "rework": {
+    "value": null,
+    "source": "no reliable automatic source",
+    "status": "missing"
+  }
+}

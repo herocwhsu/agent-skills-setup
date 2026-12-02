@@ -24,5 +24,6 @@
 | `b50d6dd` | 2026-11-28 13:28:56 | `agy` | 23 out (agy) | - | ~5,552 tok | 104 lines | 134 lines | 3 (0 act) | **OK** |
 | `4fcbf38` | 2026-11-30 12:23:29 | `agy` | 14 out (agy) | - | ~5,926 tok | 118 lines | 135 lines | 4 (0 act) | **OK** |
 | `35fdfff` | 2026-12-02 10:55:49 | `claude` | 11 out (agy) | - | ~5,258 tok | 92 lines | 136 lines | 3 (0 act) | **OK** |
+| `a0c37a0` | 2026-12-02 09:12:40 | `claude` | 31 out (agy) | 4m 10s | ~5,619 tok | 95 lines | 134 lines | 3 (0 act) | **OK** |
 
 ✅ **Status:** All state layer metrics are within clean-state limits.

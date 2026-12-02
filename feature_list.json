@@ -113,7 +113,15 @@
         "agy better is gemini-4-neon-medium and normal is gemini-4-hydrogen-medium (owner, 2026-12-03); feat-121's AGY_REVIEW_MODEL and AGY_IMPLEMENT_MODEL constants are gone"
       ],
       "verification": "bash scripts/harness-verify.sh",
-      "evidence": "Each task's tests failed first, then passed (tests/test_outside_agent.py 261 passed, 1 skipped; run-tests --fast 112 passed, 0 failed); mypy 0 issues/97 files; harness-verify 11/11 gates. Live: codex-kiro -m gpt-5.6-luna printed model: gpt-5.6-luna; claude-kiro --model claude-haiku-5.5 gave modelUsage for that model only; all five agy candidates probed on 2026-12-02 answered OK and gemini-4-neon-medium answered OK on 2026-12-03 and a real agy review through outside-agent.sh exited 0; status printed models: ok. tests/test_gate_experiment.py caught a missed RUNTIME_FILES mirror, fixed in fec480d. Two fresh-context reviewers (correctness; security and permissions) on 06981dd..fec480d found no code defects; one stale rules line fixed in e0a1376. Not verified live: plain codex -m gpt-5.6-terra and plain claude --model opus (no login on this machine). Rebased onto feat-121 (35fdfff): conflicts in outside_agent.py, its tests, the rules line and the state files resolved by keeping the table and dropping the constants."
+      "evidence": "Each task's tests failed first, then passed (tests/test_outside_agent.py 261 passed, 1 skipped; run-tests --fast 112 passed, 0 failed); mypy 0 issues/97 files; harness-verify 11/11 gates. Live: codex-kiro -m gpt-5.6-luna printed model: gpt-5.6-luna; claude-kiro --model claude-haiku-5.5 gave modelUsage for that model only; all five agy candidates probed on 2026-12-02 answered OK and gemini-4-neon-medium answered OK on 2026-12-03 and a real agy review through outside-agent.sh exited 0; status printed models: ok. tests/test_gate_experiment.py caught a missed RUNTIME_FILES mirror, fixed in fec480d. Two fresh-context reviewers (correctness; security and permissions) on 06981dd..fec480d found no code defects; one stale rules line fixed in e0a1376. Not verified live: plain codex -m gpt-5.6-terra and plain claude --model opus (no login on this machine). Rebased onto feat-121 (35fdfff): conflicts in outside_agent.py, its tests, the rules line and the state files resolved by keeping the table and dropping the constants.",
+      "execution_summary": {
+        "run_id": "c26d1873-6c613b9544",
+        "output_tokens": 12083,
+        "wall_time_ms": 21549889,
+        "active_turn_time_ms": 5146185,
+        "subagents": 14,
+        "subagent_output_tokens": 11657
+      }
     }
   ]
 }
