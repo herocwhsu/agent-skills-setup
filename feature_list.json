@@ -86,7 +86,15 @@
         "engineering-rules.md names the new model; runtime synced; 11 gates pass"
       ],
       "verification": "bash scripts/harness-verify.sh",
-      "evidence": "Reproduced the invalid model selection error. New test failed first, then 236 passed, 1 skipped. Both models answered live. mypy clean, 11/11 gates pass. No fresh-context review: model constant and rule text only."
+      "evidence": "Reproduced the invalid model selection error. New test failed first, then 236 passed, 1 skipped. Both models answered live. mypy clean, 11/11 gates pass. No fresh-context review: model constant and rule text only.",
+      "execution_summary": {
+        "run_id": "f30c4d72-0b347e5495",
+        "output_tokens": 32911,
+        "wall_time_ms": 85210937,
+        "active_turn_time_ms": 551798,
+        "subagents": 0,
+        "subagent_output_tokens": 0
+      }
     }
   ]
 }

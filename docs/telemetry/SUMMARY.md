@@ -4,7 +4,6 @@
 
 | Commit | Timestamp (UTC) | Agent | Subagents | Spent Time | Est. Tokens | `feature_list.json` | `PROGRESS.md` | Done (Active) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `6f58629` | 2026-10-23 06:21:45 | `claude` | 14 out (agy) | - | ~6,297 tok | 194 lines | 97 lines | 4 (0 act) | **WARN** |
 | `768d77b` | 2026-10-23 07:47:08 | `claude` | 13 out (agy) | - | ~6,296 tok | 181 lines | 97 lines | 4 (0 act) | **WARN** |
 | `7d0e583` | 2026-10-23 08:09:31 | `claude` | 2 out (agy) | 22m 23s | ~6,003 tok | 167 lines | 97 lines | 4 (0 act) | **WARN** |
 | `8b3bd4d` | 2026-10-24 09:02:20 | `claude` | 21 out (agy) | - | ~5,896 tok | 152 lines | 97 lines | 4 (0 act) | **OK** |
@@ -24,5 +23,6 @@
 | `e0213e1` | 2026-11-28 08:08:25 | `agy` | 20 out (agy) | - | ~5,944 tok | 133 lines | 133 lines | 4 (0 act) | **OK** |
 | `b50d6dd` | 2026-11-28 13:28:56 | `agy` | 23 out (agy) | - | ~5,552 tok | 104 lines | 134 lines | 3 (0 act) | **OK** |
 | `4fcbf38` | 2026-11-30 12:23:29 | `agy` | 14 out (agy) | - | ~5,926 tok | 118 lines | 135 lines | 4 (0 act) | **OK** |
+| `35fdfff` | 2026-12-02 10:55:49 | `claude` | 11 out (agy) | - | ~5,258 tok | 92 lines | 136 lines | 3 (0 act) | **OK** |
 
 ✅ **Status:** All state layer metrics are within clean-state limits.
