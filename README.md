@@ -581,7 +581,7 @@ An agent with no entry in the table is skipped, and the skip reason is printed.
 | `codex-kiro` | `gpt-5.6-terra` | `gpt-5.6-luna` | kiro credits, 2.20x and 0.60x |
 | `claude` | `opus` | `sonnet` | subscription |
 | `codex` | `gpt-5.6-terra` | `gpt-5.6-luna` | subscription |
-| `agy` | `gemini-pro-orchestrator` | `gemini-4-hydrogen-medium` | subscription |
+| `agy` | `gemini-4-neon-medium` | `gemini-4-hydrogen-medium` | subscription |
 
 Credit multipliers come from `kiro-cli chat --list-models`. `outside-agent.sh status`
 prints a `models:` line that checks the kiro entries against that list: `models: ok`,
