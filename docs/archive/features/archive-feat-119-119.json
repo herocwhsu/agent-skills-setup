@@ -1,0 +1,18 @@
+{
+  "features": [
+    {
+      "id": "feat-119",
+      "name": "Replace legacy stty/bun claude-hud statusLine wrapper with direct Node statusline.mjs",
+      "description": "Replaces the legacy bash -c 'stty size </dev/tty ... exec bun' claude-hud wrapper in scripts/setup-host.sh and live host settings (~/.gemini/antigravity-cli/settings.json, ~/.claude/settings.json) with claude-hud's direct Node scripts/statusline.mjs launcher, eliminating repeated SIGTTIN foreground tty-input suspensions in agy.",
+      "dependencies": [],
+      "status": "completed",
+      "acceptance_criteria": [
+        "setup-host.sh copies scripts/statusline.mjs atomically, prefers node over bun, and writes a direct launcher command without bash or stty </dev/tty",
+        "setup-host.sh fallback template for older claude-hud installs drops stty </dev/tty",
+        "setup-host.sh migrates legacy claude-hud + /dev/tty statusLine commands in AGY settings.json while leaving foreign statusLine untouched and preserving symlinks and 0600 permissions"
+      ],
+      "verification": "bash scripts/harness-verify.sh",
+      "evidence": "New tests in scripts/tests/test_statusline_command.sh failed first (4, then 2 after dual review findings), then passed (58 passed, 0 failed). Live ~/.gemini/antigravity-cli/settings.json (mode 0600) and ~/.claude/settings.json updated to Node + statusline.mjs and smoke-tested cleanly. bash scripts/harness-verify.sh passed all 11 gates; dual fresh-context review (correctness/portability: no defects; security/permissions: 3 findings fixed test-first with atomic_write, umask 077 mktemp, and symlink target preservation)."
+    }
+  ]
+}

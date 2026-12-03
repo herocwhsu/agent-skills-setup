@@ -4,8 +4,6 @@
 
 | Commit | Timestamp (UTC) | Agent | Subagents | Spent Time | Est. Tokens | `feature_list.json` | `PROGRESS.md` | Done (Active) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `768d77b` | 2026-10-23 07:47:08 | `claude` | 13 out (agy) | - | ~6,296 tok | 181 lines | 97 lines | 4 (0 act) | **WARN** |
-| `7d0e583` | 2026-10-23 08:09:31 | `claude` | 2 out (agy) | 22m 23s | ~6,003 tok | 167 lines | 97 lines | 4 (0 act) | **WARN** |
 | `8b3bd4d` | 2026-10-24 09:02:20 | `claude` | 21 out (agy) | - | ~5,896 tok | 152 lines | 97 lines | 4 (0 act) | **OK** |
 | `6608cc5` | 2026-10-24 13:24:49 | `claude` | 56 out (agy) | - | ~5,528 tok | 130 lines | 102 lines | 3 (0 act) | **OK** |
 | `dbf5697` | 2026-10-25 05:20:11 | `claude` | 29 out (agy) | - | ~5,786 tok | 126 lines | 107 lines | 4 (0 act) | **OK** |
@@ -25,5 +23,7 @@
 | `4fcbf38` | 2026-11-30 12:23:29 | `agy` | 14 out (agy) | - | ~5,926 tok | 118 lines | 135 lines | 4 (0 act) | **OK** |
 | `35fdfff` | 2026-12-02 10:55:49 | `claude` | 11 out (agy) | - | ~5,258 tok | 92 lines | 136 lines | 3 (0 act) | **OK** |
 | `a0c37a0` | 2026-12-02 09:12:40 | `claude` | 31 out (agy) | 4m 10s | ~5,619 tok | 95 lines | 134 lines | 3 (0 act) | **OK** |
+| `8c12b66` | 2026-12-03 01:27:42 | `claude` | 2 out (agy) | 5m 14s | ~6,215 tok | 127 lines | 135 lines | 4 (0 act) | **WARN** |
 
-✅ **Status:** All state layer metrics are within clean-state limits.
+### Actionable Remediation & Suggestions
+- ⚠️ **[ACTION]** State layer tokens exceed 6000 tokens (~6,215 tokens) — context bloat detected.
