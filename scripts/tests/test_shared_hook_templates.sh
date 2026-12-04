@@ -412,6 +412,41 @@ else
   bad "secret-scan with OSV_SCOPE=recursive passes a repo with no manifests" "rc=$rc out=$r"
 fi
 
+# semgrep-guard with the REAL semgrep (the stub above cannot tell an untracked file from a staged one).
+# Measured 2026-12-04: `semgrep --baseline-commit <rev> <dir>` reports a finding only for a file that is
+# staged. A new untracked file and an unstaged edit of a tracked file both exit 0, and an agent edits
+# files unstaged, so the hook passed every real change. Naming the changed files makes them targets.
+if command -v semgrep &>/dev/null; then
+  SGBAD='package main
+import ("database/sql"; "net/http")
+func h(db *sql.DB, r *http.Request) { q := "SELECT * FROM t WHERE id = '"'"'" + r.URL.Query().Get("id") + "'"'"'"; db.Query(q) }
+'
+  sg_cfg="$TMPDIR/semgrep-guard-go.sh"
+  sed 's|^CONFIGS=.*|CONFIGS=(p/golang p/security-audit)|; s|^RELEVANT_RE=.*|RELEVANT_RE='"'"'\\.go$'"'"'|' "$HOOKS_SRC/common/semgrep-guard.sh" > "$sg_cfg"
+  sg_repo() { # <name> -> repo with a clean committed a.go
+    local d; d=$(repo "$1")
+    printf 'module x\n\ngo 1.22\n' > "$d/go.mod"; printf 'package main\nfunc ok() {}\n' > "$d/a.go"
+    git -C "$d" add -A; git -C "$d" -c user.email=t@example.com -c user.name=test commit -q -m base
+    echo "$d"
+  }
+  sg_run() { ( cd "$1" && printf '{}' | bash "$sg_cfg" >/dev/null 2>&1 ); echo $?; }
+
+  d=$(sg_repo sg-untracked); printf '%s' "$SGBAD" > "$d/b.go"
+  expect "semgrep-guard blocks a new untracked file with a finding" 2 "$(sg_run "$d")"
+  d=$(sg_repo sg-unstaged); printf '%s' "$SGBAD" > "$d/a.go"
+  expect "semgrep-guard blocks an unstaged edit that adds a finding" 2 "$(sg_run "$d")"
+  d=$(sg_repo sg-staged); printf '%s' "$SGBAD" > "$d/a.go"; git -C "$d" add a.go
+  expect "semgrep-guard blocks a staged edit that adds a finding" 2 "$(sg_run "$d")"
+  d=$(sg_repo sg-legacy); printf '%s' "$SGBAD" > "$d/legacy.go"
+  git -C "$d" add -A; git -C "$d" -c user.email=t@example.com -c user.name=test commit -q -m legacy
+  printf 'func ok2() {}\n' >> "$d/a.go"
+  expect "semgrep-guard ignores a finding that was already committed (backlog)" 0 "$(sg_run "$d")"
+  d=$(sg_repo sg-clean); printf 'package main\nfunc clean() {}\n' > "$d/c.go"
+  expect "semgrep-guard passes a new clean file" 0 "$(sg_run "$d")"
+else
+  echo "  SKIP  semgrep not installed: real-semgrep cases not run"
+fi
+
 echo ""
 echo "$pass passed, $fail failed"
 [[ $fail -eq 0 ]]

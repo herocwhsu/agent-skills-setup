@@ -43,18 +43,28 @@ echo "=== Semgrep SAST ==="
 # the hook — pre-existing findings are a backlog, not a per-Stop blocker.
 CONFIG_ARGS=(); for c in "${CONFIGS[@]}"; do CONFIG_ARGS+=(--config "$c"); done
 EXCLUDE_ARGS=(); for e in "${EXCLUDES[@]}"; do EXCLUDE_ARGS+=(--exclude "$e"); done
-# --baseline-commit against the same merge-base the gate uses: with HEAD, a
-# finding inside an unpushed commit is invisible exactly when the gate opened
-# because of that commit. Capture and re-emit on STDERR -- only stderr reaches
-# the model on exit 2, so 2>/dev/null threw away every file:line and left the
-# loop a bare WARNING it could not act on.
+# Name the changed files as targets, relative to the repo root. Measured 2026-12-04 with semgrep 1.185:
+# `--baseline-commit <rev> <dir>` reports a finding only for a STAGED file, and nothing at all when <dir> is
+# an absolute path. A new untracked file and an unstaged edit of a tracked file both exited 0, so the hook
+# passed the files an agent actually changes. Explicit files keep the baseline (a finding already committed
+# stays a backlog) and are scanned whatever their git state.
+# Capture and re-emit on STDERR -- only stderr reaches the model on exit 2, so 2>/dev/null threw away
+# every file:line and left the loop a bare WARNING it could not act on.
 SG_BASE=$(git -C "$REPO_ROOT" merge-base '@{upstream}' HEAD 2>/dev/null || echo HEAD)
-if ! SG_OUT=$(semgrep scan \
+SG_FILES=()
+while IFS= read -r f; do
+  [[ -n "$f" && -f "$REPO_ROOT/$f" ]] && SG_FILES+=("$f")
+done < <(changed_paths "$RELEVANT_RE")
+if [[ ${#SG_FILES[@]} -eq 0 ]]; then
+  echo "  SKIP  no changed file left to scan"
+  exit 0
+fi
+if ! SG_OUT=$(cd "$SCAN_DIR" && semgrep scan \
     "${CONFIG_ARGS[@]}" \
     --error --quiet \
     --baseline-commit "$SG_BASE" \
     "${EXCLUDE_ARGS[@]}" \
-    "$SCAN_DIR" 2>&1); then
+    -- "${SG_FILES[@]}" 2>&1); then
   echo "semgrep findings:" >&2
   { printf '%s\n' "$SG_OUT" | head -40 || true; } >&2
   WARN=1
