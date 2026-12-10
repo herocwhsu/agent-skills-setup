@@ -322,10 +322,12 @@ start_container() {
   local sha="$1"
   local data_dir; data_dir=$(kiro_data_dir)
   [[ -d "$data_dir" ]] || die "kiro data dir not found: $data_dir. Run Kiro CLI once, then retry."
-  mkdir -p "$HOME/kiro-gateway-logs"; chmod 755 "$HOME/kiro-gateway-logs"
+  # Non-root container user (uid 999) writes usage.jsonl and debug logs here.
+  mkdir -p "$HOME/kiro-gateway-logs"; chmod 777 "$HOME/kiro-gateway-logs"
   docker run -d \
     --name "$CONTAINER_NAME" \
     --restart unless-stopped \
+    --add-host=host.docker.internal:host-gateway \
     -p "${HOST_PORT}:${CONTAINER_PORT}" \
     --env-file "$HOME/.env.kiro-gateway" \
     -v "${data_dir}:${CONTAINER_KIRO_DIR}:ro" \
@@ -379,7 +381,20 @@ render_env_file() {
   # gateway passes on as an empty 200 reply. Upstream default is enabled.
   # umask scoped to a subshell so it doesn't leak to the rest of the script.
   ( umask 077
-    printf 'PROXY_API_KEY=%s\nKIRO_CLI_DB_FILE=%s\nFIRST_TOKEN_TIMEOUT=240\nSTREAMING_READ_TIMEOUT=600\nSQLITE_READONLY=true\nFAKE_REASONING=false\n' "$key" "$db" > "$envf" )
+    printf 'PROXY_API_KEY=%s\nKIRO_CLI_DB_FILE=%s\nFIRST_TOKEN_TIMEOUT=240\nSTREAMING_READ_TIMEOUT=600\nSQLITE_READONLY=true\nFAKE_REASONING=false\n' "$key" "$db" > "$envf"
+    local lf_env="${LANGFUSE_ENV_FILE:-$HOME/.pi/agent/langfuse.env}"
+    if [[ -f "$lf_env" ]]; then
+      local lf_host lf_pk lf_sk
+      lf_host=$(awk -F= '/^LANGFUSE_HOST=/{sub(/^[^=]*=/,""); gsub(/^["'\'']|["'\'']$/,""); print; exit}' "$lf_env")
+      lf_pk=$(awk -F= '/^LANGFUSE_PUBLIC_KEY=/{sub(/^[^=]*=/,""); gsub(/^["'\'']|["'\'']$/,""); print; exit}' "$lf_env")
+      lf_sk=$(awk -F= '/^LANGFUSE_SECRET_KEY=/{sub(/^[^=]*=/,""); gsub(/^["'\'']|["'\'']$/,""); print; exit}' "$lf_env")
+      if [[ -n "$lf_host" && -n "$lf_pk" && -n "$lf_sk" ]]; then
+        lf_host="${lf_host/localhost/host.docker.internal}"
+        lf_host="${lf_host/127.0.0.1/host.docker.internal}"
+        printf 'LANGFUSE_HOST=%s\nLANGFUSE_PUBLIC_KEY=%s\nLANGFUSE_SECRET_KEY=%s\nLANGFUSE_SKIP_CLIENTS=pi\n' \
+          "$lf_host" "$lf_pk" "$lf_sk" >> "$envf"
+      fi
+    fi )
   chmod 600 "$envf"
   echo "Rendered $envf (chmod 600)"
   sync_hermes_env_key "$key"

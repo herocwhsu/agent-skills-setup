@@ -1040,6 +1040,87 @@ EOS
   rm -rf "$tmpdir"
 }
 init_absent_same_sha_keeps_previous_test "re-init with same sha preserves previous"
+
+langfuse_env_sync_test() {
+  local name="$1" mode="$2"; local tmpdir; tmpdir=$(mktemp -d)
+  make_mock_bin "$tmpdir"
+  cat > "$tmpdir/bin/security" <<'MOCK'
+#!/usr/bin/env bash
+case "$*" in
+  *"find-generic-password"*"-w"*) echo "test-key-123" ;;
+  *) exit 0 ;;
+esac
+MOCK
+  chmod +x "$tmpdir/bin/security"
+  mkdir -p "$tmpdir/Library/Application Support/kiro-cli"
+  case "$mode" in
+    local)
+      mkdir -p "$tmpdir/.pi/agent"
+      printf 'LANGFUSE_HOST=http://localhost:3000\nLANGFUSE_PUBLIC_KEY=pk-lf-abc\nLANGFUSE_SECRET_KEY=sk-lf-xyz\n' > "$tmpdir/.pi/agent/langfuse.env"
+      ;;
+    remote)
+      mkdir -p "$tmpdir/.pi/agent"
+      printf 'LANGFUSE_HOST=https://langfuse.firstdigital.top\nLANGFUSE_PUBLIC_KEY=pk-lf-abc\nLANGFUSE_SECRET_KEY=sk-lf-xyz\n' > "$tmpdir/.pi/agent/langfuse.env"
+      ;;
+    absent) : ;;
+  esac
+  PATH="$tmpdir/bin:/usr/bin:/bin" HOME="$tmpdir" bash "$SCRIPT" __render_env >/dev/null 2>&1 || true
+  local envf="$tmpdir/.env.kiro-gateway"
+  local ok=1
+  case "$mode" in
+    local)
+      grep -q '^LANGFUSE_HOST=http://host\.docker\.internal:3000$' "$envf" \
+        && grep -q '^LANGFUSE_PUBLIC_KEY=pk-lf-abc$' "$envf" \
+        && grep -q '^LANGFUSE_SECRET_KEY=sk-lf-xyz$' "$envf" \
+        && grep -q '^LANGFUSE_SKIP_CLIENTS=pi$' "$envf" || ok=0 ;;
+    remote)
+      grep -q '^LANGFUSE_HOST=https://langfuse\.firstdigital\.top$' "$envf" \
+        && grep -q '^LANGFUSE_PUBLIC_KEY=pk-lf-abc$' "$envf" || ok=0 ;;
+    absent)
+      ! grep -q '^LANGFUSE_' "$envf" || ok=0 ;;
+  esac
+  if [[ $ok == 1 ]]; then echo "PASS: $name"; PASS=$((PASS+1))
+  else echo "FAIL: $name ($(cat "$envf" 2>/dev/null | tr '\n' ' '))"; FAIL=$((FAIL+1)); fi
+  rm -rf "$tmpdir"
+}
+langfuse_env_sync_test "render_env_file propagates local langfuse.env with host.docker.internal" local
+langfuse_env_sync_test "render_env_file preserves remote LANGFUSE_HOST verbatim" remote
+langfuse_env_sync_test "render_env_file omits LANGFUSE_* when langfuse.env absent" absent
+
+start_container_telemetry_test() {
+  local name="$1"; local tmpdir; tmpdir=$(mktemp -d)
+  local canon="$tmpdir/.agent-skills-setup/kiro-gateway"
+  mkdir -p "$canon/kiro"; printf '    role: Literal["user", "assistant", "system", "developer"]\n' > "$canon/kiro/models_anthropic.py"
+  printf 'def _flatten_tool_namespaces(x):\n    return x\n\n\ndef stream():\n    assistant_tool_calls: Dict[int, Dict[str, Any]] = {}\n' > "$canon/kiro/responses_adapter.py"
+  mkdir -p "$tmpdir/Library/Application Support/kiro-cli" "$tmpdir/.local/share/kiro-cli"
+  make_docker_git_mocks "$tmpdir" "tel123"
+  cat > "$tmpdir/bin/docker" <<MOCK
+#!/usr/bin/env bash
+printf '%s\n' "\$*" >> "$tmpdir/docker.log"
+case "\$1" in
+  inspect) echo ""; exit 1 ;;
+  *) exit 0 ;;
+esac
+MOCK
+  chmod +x "$tmpdir/bin/docker"
+  cat > "$tmpdir/bin/security" <<'EOS'
+#!/usr/bin/env bash
+case "$*" in *"find-generic-password"*"-w"*) echo "test-key-123";; *) exit 0;; esac
+EOS
+  chmod +x "$tmpdir/bin/security"
+  PATH="$tmpdir/bin:/usr/bin:/bin" HOME="$tmpdir" CANONICAL_DIR="$canon" \
+    KIRO_GATEWAY_STATE_FILE="$tmpdir/state" KIRO_GATEWAY_DIR="" SKIP_HEALTH_PROBE=1 \
+    bash "$SCRIPT" init >/dev/null 2>&1 || true
+  local perm; perm=$(stat -c '%a' "$tmpdir/kiro-gateway-logs" 2>/dev/null || stat -f '%Lp' "$tmpdir/kiro-gateway-logs" 2>/dev/null)
+  if grep -q -- '--add-host=host.docker.internal:host-gateway' "$tmpdir/docker.log" 2>/dev/null \
+     && [[ "$perm" == "777" ]]; then
+    echo "PASS: $name"; PASS=$((PASS+1))
+  else
+    echo "FAIL: $name (perm=$perm docker=$(cat "$tmpdir/docker.log" 2>/dev/null))"; FAIL=$((FAIL+1))
+  fi
+  rm -rf "$tmpdir"
+}
+start_container_telemetry_test "start_container adds host.docker.internal and writable kiro-gateway-logs"
 echo ""
 echo "Results: $PASS passed, $FAIL failed"
 [[ $FAIL -eq 0 ]]
