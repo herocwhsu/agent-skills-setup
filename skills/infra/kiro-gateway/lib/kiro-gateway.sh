@@ -381,7 +381,7 @@ render_env_file() {
   # gateway passes on as an empty 200 reply. Upstream default is enabled.
   # umask scoped to a subshell so it doesn't leak to the rest of the script.
   ( umask 077
-    printf 'PROXY_API_KEY=%s\nKIRO_CLI_DB_FILE=%s\nFIRST_TOKEN_TIMEOUT=240\nSTREAMING_READ_TIMEOUT=600\nSQLITE_READONLY=true\nFAKE_REASONING=false\n' "$key" "$db" > "$envf"
+    printf 'PROXY_API_KEY=%s\nKIRO_CLI_DB_FILE=%s\nFIRST_TOKEN_TIMEOUT=240\nSTREAMING_READ_TIMEOUT=600\nSQLITE_READONLY=true\nFAKE_REASONING=false\nWEB_SEARCH_ENABLED=false\nDEFAULT_MAX_INPUT_TOKENS=1000000\n' "$key" "$db" > "$envf"
     local lf_env="${LANGFUSE_ENV_FILE:-$HOME/.pi/agent/langfuse.env}"
     if [[ -f "$lf_env" ]]; then
       local lf_host lf_pk lf_sk
@@ -555,7 +555,7 @@ cmd_setup_alias() {
   local rc; rc=$(rc_file_path)
   local read_cmd; read_cmd=$(store_proxy_key)
   write_managed_line "$rc" "claude-kiro" \
-    "alias claude-kiro='ANTHROPIC_BASE_URL=http://localhost:7788 ANTHROPIC_MODEL=claude-sonnet-5.5 ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5.5 ANTHROPIC_DEFAULT_SONNET_MODEL=claude-sonnet-5.5 ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-sonnet-5.5 ANTHROPIC_API_KEY=${read_cmd} claude'"
+    "alias claude-kiro='ANTHROPIC_BASE_URL=http://localhost:7788 ANTHROPIC_MODEL=claude-sonnet-5.5 ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5.5 ANTHROPIC_DEFAULT_SONNET_MODEL=claude-sonnet-5.5 ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-sonnet-5.5 CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=70 ANTHROPIC_API_KEY=${read_cmd} claude --disallowedTools WebSearch'"
   write_managed_line "$rc" "hermes-kiro" \
     "alias hermes-kiro='ANTHROPIC_BASE_URL=http://localhost:7788 ANTHROPIC_API_KEY=${read_cmd} hermes --provider anthropic --model claude-sonnet-5.5'"
   echo "Reconciled claude-kiro/hermes-kiro in $rc. Activate: source $rc"
@@ -573,7 +573,7 @@ cmd_setup_codex() {
   local rc; rc=$(rc_file_path)
   local read_cmd; read_cmd=$(store_proxy_key)
   write_managed_line "$rc" "codex-kiro" \
-    "alias codex-kiro='KIRO_PROXY_KEY=${read_cmd} codex -c model_provider=kiro -c model_providers.kiro.name=Kiro -c model_providers.kiro.base_url=http://localhost:7788/v1 -c model_providers.kiro.env_key=KIRO_PROXY_KEY -c model_providers.kiro.wire_api=responses -c model=gpt-5.6-luna -c model_reasoning_effort=medium'"
+    "alias codex-kiro='KIRO_PROXY_KEY=${read_cmd} codex -c model_provider=kiro -c model_providers.kiro.name=Kiro -c model_providers.kiro.base_url=http://localhost:7788/v1 -c model_providers.kiro.env_key=KIRO_PROXY_KEY -c model_providers.kiro.wire_api=responses -c model=claude-sonnet-5.5 -c model_reasoning_effort=medium -c model_context_window=1000000 -c model_auto_compact_token_limit=700000'"
   if [[ -d "$HOME/.codex-kiro" ]]; then
     echo "Note: $HOME/.codex-kiro is no longer used; codex-kiro now runs on ~/.codex. Remove it once its session history is not needed." >&2
   fi

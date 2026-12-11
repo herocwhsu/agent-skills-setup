@@ -137,8 +137,8 @@ setup_codex_alias_test() {
      && "$line" == *"model_providers.kiro.base_url=http://localhost:7788/v1"* \
      && "$line" == *"model_providers.kiro.env_key=KIRO_PROXY_KEY"* \
      && "$line" == *"model_providers.kiro.wire_api=responses"* \
-     && "$line" == *"-c model=gpt-5.6-luna -c model_reasoning_effort=medium"* \
-     && "$line" != *"claude-"* \
+     && "$line" == *"-c model=claude-sonnet-5.5 -c model_reasoning_effort=medium"* \
+     && "$line" == *"-c model_context_window=1000000 -c model_auto_compact_token_limit=700000"* \
      && "$line" != *"CODEX_HOME"* && "$line" != *"--profile"* ]]; then
     echo "PASS: $name"; PASS=$((PASS+1))
   else
@@ -675,6 +675,8 @@ EOF
      && grep -q "^STREAMING_READ_TIMEOUT=600$" "$envf" \
      && grep -q "^SQLITE_READONLY=true$" "$envf" \
      && grep -q "^FAKE_REASONING=false$" "$envf" \
+     && grep -q "^WEB_SEARCH_ENABLED=false$" "$envf" \
+     && grep -q "^DEFAULT_MAX_INPUT_TOKENS=1000000$" "$envf" \
      && grep -q "^KIRO_CLI_DB_FILE=/home/kiro/.local/share/kiro-cli/data.sqlite3$" "$envf" \
      && ! grep -q "^KIRO_CLI_DB_FILE=$tmpdir" "$envf" \
      && [[ "$perm" == "600" ]]; then
@@ -896,7 +898,9 @@ alias_pins_all_families_test() {
   local missing=""
   for want in "ANTHROPIC_MODEL=claude-sonnet-5.5 " \
               "ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5.5 " \
-              "ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-sonnet-5.5 "; do
+              "ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-sonnet-5.5 " \
+              "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=70 " \
+              "--disallowedTools WebSearch"; do
     grep -q -- "$want" <<<"$line" || missing="$missing [$want]"
   done
   if [[ -z "$missing" ]]; then
