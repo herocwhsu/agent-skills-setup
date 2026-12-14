@@ -115,6 +115,7 @@ def test_polish_returns_none_with_empty_providers(monkeypatch):
 def test_polish_uses_model_env_var(monkeypatch):
     fake = _install_fake_anthropic(monkeypatch, response_text="ok")
     monkeypatch.setenv("POLISH_MODEL", "claude-sonnet-4-6")
+    monkeypatch.setenv("ANTHROPIC_DEFAULT_HAIKU_MODEL", "claude-sonnet-5.5")
     sys.modules.pop("polish_engine", None)
     import polish_engine
 
@@ -123,8 +124,22 @@ def test_polish_uses_model_env_var(monkeypatch):
     assert fake._last_messages.last_call["model"] == "claude-sonnet-4-6"
 
 
+def test_polish_falls_back_to_anthropic_default_haiku_model(monkeypatch):
+    fake = _install_fake_anthropic(monkeypatch, response_text="ok")
+    monkeypatch.delenv("POLISH_MODEL", raising=False)
+    monkeypatch.setenv("ANTHROPIC_DEFAULT_HAIKU_MODEL", "claude-sonnet-5.5")
+    sys.modules.pop("polish_engine", None)
+    import polish_engine
+
+    polish_engine.polish("hi", [_fake_provider()])
+    assert fake._last_messages is not None
+    assert fake._last_messages.last_call["model"] == "claude-sonnet-5.5"
+
+
 def test_polish_uses_default_model_when_env_unset(monkeypatch):
     fake = _install_fake_anthropic(monkeypatch, response_text="ok")
+    monkeypatch.delenv("POLISH_MODEL", raising=False)
+    monkeypatch.delenv("ANTHROPIC_DEFAULT_HAIKU_MODEL", raising=False)
     sys.modules.pop("polish_engine", None)
     import polish_engine
 

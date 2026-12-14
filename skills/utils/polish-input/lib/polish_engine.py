@@ -354,8 +354,13 @@ def _polish_anthropic(text: str, cred: str, cred_type: str) -> str | None:
             client = anthropic.Anthropic(auth_token=cred)
         else:
             client = anthropic.Anthropic(api_key=cred)
+        model = (
+            (os.environ.get("POLISH_MODEL") or "").strip()
+            or (os.environ.get("ANTHROPIC_DEFAULT_HAIKU_MODEL") or "").strip()
+            or DEFAULT_MODEL
+        )
         resp = client.messages.create(
-            model=os.environ.get("POLISH_MODEL", DEFAULT_MODEL),
+            model=model,
             max_tokens=DEFAULT_MAX_TOKENS,
             timeout=timeout_s,
             thinking={"type": "disabled"},
