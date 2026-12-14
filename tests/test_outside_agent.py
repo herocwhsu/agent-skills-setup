@@ -213,8 +213,8 @@ def test_build_argv_passes_the_table_model(monkeypatch):
         assert argv[argv.index("--model") + 1] == model
         assert argv.index("--model") < len(argv) - 1
         assert argv[-1] == "p"
-    for name in ("codex-kiro", "codex"):
-        for purpose, model in (("review", "gpt-5.6-terra"), ("delegate", "gpt-5.6-luna")):
+    for name, delegate_model in (("codex-kiro", "gpt-6-luna"), ("codex", "gpt-5.6-luna")):
+        for purpose, model in (("review", "gpt-5.6-terra"), ("delegate", delegate_model)):
             built = oa.build_argv(name, "p", purpose, False)
             argv = kiro(built) if name == "codex-kiro" else built
             assert argv[argv.index("-m") + 1] == model
@@ -1698,7 +1698,7 @@ def test_model_for_follows_the_table(monkeypatch):
     monkeypatch.delenv("OUTSIDE_AGENT_MODELS", raising=False)
     assert oa.model_for("codex-kiro", "review") == "gpt-5.6-terra"
     assert oa.model_for("codex-kiro", "investigate") == "gpt-5.6-terra"
-    assert oa.model_for("codex-kiro", "delegate") == "gpt-5.6-luna"
+    assert oa.model_for("codex-kiro", "delegate") == "gpt-6-luna"
     assert oa.model_for("claude-kiro", "delegate") == "claude-sonnet-5.5"
     assert oa.model_for("claude-kiro", "review") == "claude-opus-5.5"
 

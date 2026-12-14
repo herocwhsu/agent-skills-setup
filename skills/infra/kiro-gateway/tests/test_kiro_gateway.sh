@@ -137,8 +137,9 @@ setup_codex_alias_test() {
      && "$line" == *"model_providers.kiro.base_url=http://localhost:7788/v1"* \
      && "$line" == *"model_providers.kiro.env_key=KIRO_PROXY_KEY"* \
      && "$line" == *"model_providers.kiro.wire_api=responses"* \
-     && "$line" == *"-c model=claude-sonnet-5.5 -c model_reasoning_effort=medium"* \
+     && "$line" == *"-c model=gpt-6-luna -c model_reasoning_effort=medium"* \
      && "$line" == *"-c model_context_window=1000000 -c model_auto_compact_token_limit=700000"* \
+     && "$line" != *"claude-"* \
      && "$line" != *"CODEX_HOME"* && "$line" != *"--profile"* ]]; then
     echo "PASS: $name"; PASS=$((PASS+1))
   else

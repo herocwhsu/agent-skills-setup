@@ -578,7 +578,7 @@ An agent with no entry in the table is skipped, and the skip reason is printed.
 | Agent | Better (plan, review) | Normal (implement) | Cost |
 |---|---|---|---|
 | `claude-kiro` | `claude-opus-5.5` | `claude-sonnet-5.5` | kiro credits, 2.00x and 1.30x |
-| `codex-kiro` | `gpt-5.6-terra` | `gpt-5.6-luna` | kiro credits, 2.20x and 0.60x |
+| `codex-kiro` | `gpt-5.6-terra` | `gpt-6-luna` | kiro credits, 2.20x and 0.20x |
 | `claude` | `opus` | `sonnet` | subscription |
 | `codex` | `gpt-5.6-terra` | `gpt-5.6-luna` | subscription |
 | `agy` | `gemini-4-neon-medium` | `gemini-4-hydrogen-medium` | subscription |
