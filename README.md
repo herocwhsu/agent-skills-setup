@@ -1,5 +1,7 @@
 # agent-skills-setup
 
+> **Archived / Superseded (2026-12):** This repository has been retired and replaced by [`herocwhsu/pi-workflow`](https://github.com/herocwhsu/pi-workflow), which now serves as the unified control plane for Pi, Claude Code, Codex CLI, and Antigravity CLI (`catalog.json`, declarative host auto-sync, profile-scoped skills, hooks, `outside-agent.sh`, `polish-input`, and `kiro-gateway` management). Kept read-only for historical reference.
+
 One-command setup for [Agent Skills](https://agentskills.io) across multiple AI agents and platforms.
 
 Installs:
